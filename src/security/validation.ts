@@ -138,3 +138,12 @@ export function markCooldown(actionKey: string, cooldownMs: number): void {
     // Ignore storage restriction
   }
 }
+
+export function hasExpressApiBackend(): boolean {
+  if (typeof window === 'undefined') return false;
+  const host = window.location.hostname.toLowerCase();
+  if (host.endsWith('.github.io') || window.location.protocol === 'file:') {
+    return false;
+  }
+  return true;
+}

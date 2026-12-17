@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { PARTNER_LOGOS, UI_COPY } from '@/src/data/topexData';
 import type { Language, PartnerLogo } from '@/src/types';
 
@@ -6,8 +6,45 @@ interface PartnerMarqueeProps {
   language: Language;
 }
 
-function PartnerCard({ partner }: { partner: PartnerLogo }) {
+function PartnerCard({
+  partner,
+  index,
+  isDuplicate = false,
+}: {
+  partner: PartnerLogo;
+  index: number;
+  isDuplicate?: boolean;
+}) {
+  const [attempt, setAttempt] = useState(0);
   const [imgError, setImgError] = useState(false);
+  const retryTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    setAttempt(0);
+    setImgError(false);
+    return () => {
+      if (retryTimerRef.current !== null) {
+        window.clearTimeout(retryTimerRef.current);
+      }
+    };
+  }, [partner.logoUrl]);
+
+  const handleImageError = () => {
+    if (attempt < 2) {
+      const delayMs = 1100 + index * 120 + attempt * 1000;
+      if (retryTimerRef.current !== null) {
+        window.clearTimeout(retryTimerRef.current);
+      }
+      retryTimerRef.current = window.setTimeout(() => {
+        setAttempt((prev) => prev + 1);
+      }, delayMs);
+    } else {
+      setImgError(true);
+    }
+  };
+
+  const imgSrc =
+    attempt === 0 ? partner.logoUrl : `${partner.logoUrl}?retry=${attempt}`;
 
   return (
     <div
@@ -17,10 +54,12 @@ function PartnerCard({ partner }: { partner: PartnerLogo }) {
       <div className="flex h-12 w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-slate-100 bg-white p-1.5">
         {!imgError ? (
           <img
-            src={partner.logoUrl}
+            src={imgSrc}
             alt={partner.name}
+            loading={isDuplicate || index >= 6 ? 'lazy' : 'eager'}
+            decoding="async"
             referrerPolicy="no-referrer"
-            onError={() => setImgError(true)}
+            onError={handleImageError}
             className="h-full w-full object-contain"
           />
         ) : (
@@ -69,11 +108,16 @@ export function PartnerMarquee({ language }: PartnerMarqueeProps) {
         <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-gradient-to-l from-[#F7F8FA] to-transparent sm:w-20" />
 
         <div className="marquee-track gap-4 px-4">
-          {PARTNER_LOGOS.map((partner) => (
-            <PartnerCard key={`a-${partner.id}`} partner={partner} />
+          {PARTNER_LOGOS.map((partner, idx) => (
+            <PartnerCard key={`a-${partner.id}`} partner={partner} index={idx} />
           ))}
-          {PARTNER_LOGOS.map((partner) => (
-            <PartnerCard key={`b-${partner.id}`} partner={partner} />
+          {PARTNER_LOGOS.map((partner, idx) => (
+            <PartnerCard
+              key={`b-${partner.id}`}
+              partner={partner}
+              index={idx}
+              isDuplicate
+            />
           ))}
         </div>
       </div>

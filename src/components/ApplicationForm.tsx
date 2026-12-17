@@ -6,6 +6,7 @@ import {
   APPLICATION_COOLDOWN_MS,
   BLUEPRINT_LIMITS,
   checkCooldown,
+  hasExpressApiBackend,
   isValidUzPhone,
   markCooldown,
   normalizeUzPhone,
@@ -105,28 +106,30 @@ export function ApplicationForm({ language, preselectedDirectionId }: Applicatio
 
       // Server-side 5-minute rate limit + Telegram @TopExTexnikum_bot delivery (when Express server is active)
       let rateLimitedWaitSeconds: number | null = null;
-      try {
-        const apiRes = await fetch('/api/apply', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            fullName: cleanName,
-            phone: normalizedPhone,
-            directionTitle: selectedDir ? selectedDir.title.ru : directionId,
-            studyLanguage,
-            branchName: selectedBranch ? selectedBranch.name.ru : branchId,
-            consent,
-            website_url: honeypot,
-          }),
-        });
+      if (hasExpressApiBackend()) {
+        try {
+          const apiRes = await fetch('/api/apply', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              fullName: cleanName,
+              phone: normalizedPhone,
+              directionTitle: selectedDir ? selectedDir.title.ru : directionId,
+              studyLanguage,
+              branchName: selectedBranch ? selectedBranch.name.ru : branchId,
+              consent,
+              website_url: honeypot,
+            }),
+          });
 
-        if (apiRes.status === 429) {
-          const rateData = (await apiRes.json()) as { waitSeconds?: number };
-          rateLimitedWaitSeconds =
-            typeof rateData.waitSeconds === 'number' ? rateData.waitSeconds : 300;
+          if (apiRes.status === 429) {
+            const rateData = (await apiRes.json()) as { waitSeconds?: number };
+            rateLimitedWaitSeconds =
+              typeof rateData.waitSeconds === 'number' ? rateData.waitSeconds : 300;
+          }
+        } catch {
+          // Static hosting fallback (e.g., if /api/apply is unreachable)
         }
-      } catch {
-        // Static hosting fallback (e.g., GitHub Pages where /api/apply is not available)
       }
 
       if (rateLimitedWaitSeconds !== null) {
