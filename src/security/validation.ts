@@ -156,25 +156,30 @@ export function hasExpressApiBackend(): boolean {
   return true;
 }
 
+export const DEFAULT_WORKER_PROXY_URL = 'https://topex.djtinc27.workers.dev';
+
 export function getExternalProxyBaseUrl(): string | null {
   const raw = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.trim();
-  if (!raw) return null;
-  try {
-    const parsed = new URL(raw);
-    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return null;
-    return raw.replace(/\/+$/, '');
-  } catch {
-    return null;
+  if (raw) {
+    try {
+      const parsed = new URL(raw);
+      if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+        return raw.replace(/\/+$/, '');
+      }
+    } catch {
+      return null;
+    }
   }
+  if (!hasExpressApiBackend()) {
+    return DEFAULT_WORKER_PROXY_URL;
+  }
+  return null;
 }
 
-export function resolveApiEndpoint(apiPath: '/api/chat' | '/api/apply'): string | null {
+export function resolveApiEndpoint(apiPath: '/api/chat' | '/api/apply'): string {
   const externalBase = getExternalProxyBaseUrl();
   if (externalBase) {
     return `${externalBase}${apiPath}`;
   }
-  if (hasExpressApiBackend()) {
-    return apiPath;
-  }
-  return null;
+  return apiPath;
 }

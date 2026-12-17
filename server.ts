@@ -14,6 +14,9 @@ interface ChatHistoryEntry {
 const applyRateMap = new Map<string, number>();
 const chatWindowMap = new Map<string, { count: number; resetAt: number }>();
 let cachedTelegramChatId: string | null = process.env.TELEGRAM_CHAT_ID?.trim() || null;
+const WORKER_PROXY_URL = (
+  process.env.WORKER_PROXY_URL?.trim() || 'https://topex.djtinc27.workers.dev'
+).replace(/\/+$/, '');
 
 const SYSTEM_PROMPT = `Ты — официальный приёмный консультант частного офлайн-техникума Topex Texnikum (Ташкент, Узбекистан). Отвечай кратко, по фактам и на языке вопроса (русский, узбекский или английский).
 Ключевые факты о Topex Texnikum:
@@ -249,6 +252,28 @@ async function startServer() {
       }
     }
 
+    // Server-side fallback to configured Cloudflare Worker proxy (when POLLINATIONS_API_KEY isn't set locally)
+    try {
+      const workerRes = await fetchWithTimeout(
+        `${WORKER_PROXY_URL}/api/chat`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ prompt, history: safeHistory, language: lang }),
+        },
+        18000
+      );
+      if (workerRes.ok) {
+        const workerJson = (await workerRes.json()) as { reply?: string };
+        if (typeof workerJson?.reply === 'string' && workerJson.reply.trim()) {
+          res.json({ reply: workerJson.reply.trim() });
+          return;
+        }
+      }
+    } catch {
+      // Fall through to 502
+    }
+
     res.status(502).json({ error: 'POLLINATIONS_UNAVAILABLE' });
   });
 
@@ -314,7 +339,35 @@ async function startServer() {
       `Язык: ${studyLanguage}`,
     ].join('\n');
 
-    const deliveredToTelegram = await sendToTelegram(tgMessage);
+    let deliveredToTelegram = await sendToTelegram(tgMessage);
+    if (!deliveredToTelegram) {
+      try {
+        const workerRes = await fetchWithTimeout(
+          `${WORKER_PROXY_URL}/api/apply`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              applicationId,
+              fullName,
+              phone,
+              directionTitle,
+              studyLanguage,
+              branchName,
+              consent: true,
+              website_url: '',
+            }),
+          },
+          10000
+        );
+        if (workerRes.ok) {
+          const wJson = (await workerRes.json()) as { deliveredToTelegram?: boolean };
+          deliveredToTelegram = Boolean(wJson.deliveredToTelegram);
+        }
+      } catch {
+        // Ignore fallback error
+      }
+    }
     res.json({ ok: true, deliveredToTelegram });
   });
 

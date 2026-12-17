@@ -104,33 +104,31 @@ export function ApplicationForm({ language, preselectedDirectionId }: Applicatio
       const selectedDir = DIRECTIONS.find((d) => d.id === directionId);
       const selectedBranch = BRANCHES.find((b) => b.id === branchId);
 
-      // Server-side 5-minute rate limit + Telegram @TopExTexnikum_bot delivery (when backend or proxy is active)
+      // Server-side 5-minute rate limit + Telegram @TopExTexnikum_bot delivery (Express or Cloudflare Worker)
       let rateLimitedWaitSeconds: number | null = null;
       const applyEndpoint = resolveApiEndpoint('/api/apply');
-      if (applyEndpoint) {
-        try {
-          const apiRes = await fetch(applyEndpoint, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              fullName: cleanName,
-              phone: normalizedPhone,
-              directionTitle: selectedDir ? selectedDir.title.ru : directionId,
-              studyLanguage,
-              branchName: selectedBranch ? selectedBranch.name.ru : branchId,
-              consent,
-              website_url: honeypot,
-            }),
-          });
+      try {
+        const apiRes = await fetch(applyEndpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            fullName: cleanName,
+            phone: normalizedPhone,
+            directionTitle: selectedDir ? selectedDir.title.ru : directionId,
+            studyLanguage,
+            branchName: selectedBranch ? selectedBranch.name.ru : branchId,
+            consent,
+            website_url: honeypot,
+          }),
+        });
 
-          if (apiRes.status === 429) {
-            const rateData = (await apiRes.json()) as { waitSeconds?: number };
-            rateLimitedWaitSeconds =
-              typeof rateData.waitSeconds === 'number' ? rateData.waitSeconds : 300;
-          }
-        } catch {
-          // Static hosting fallback (e.g., if /api/apply is unreachable)
+        if (apiRes.status === 429) {
+          const rateData = (await apiRes.json()) as { waitSeconds?: number };
+          rateLimitedWaitSeconds =
+            typeof rateData.waitSeconds === 'number' ? rateData.waitSeconds : 300;
         }
+      } catch {
+        // Fallback: still save application into Firebase Firestore
       }
 
       if (rateLimitedWaitSeconds !== null) {

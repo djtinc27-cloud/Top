@@ -191,32 +191,30 @@ export async function askPollinationsAdvisor(
   const recentHistory = sanitizeHistoryForOpenAI(history);
 
   const chatEndpoint = resolveApiEndpoint('/api/chat');
-  if (chatEndpoint) {
-    try {
-      const res = await fetch(chatEndpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          prompt: sanitizedInput,
-          history: recentHistory,
-          language,
-        }),
-      });
+  try {
+    const res = await fetch(chatEndpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        prompt: sanitizedInput,
+        history: recentHistory,
+        language,
+      }),
+    });
 
-      if (res.ok) {
-        const data = (await res.json()) as { reply?: string };
-        if (typeof data.reply === 'string' && data.reply.trim()) {
-          return data.reply.trim();
-        }
+    if (res.ok) {
+      const data = (await res.json()) as { reply?: string };
+      if (typeof data.reply === 'string' && data.reply.trim()) {
+        return data.reply.replace(/\*\*/g, '').trim();
       }
-    } catch {
-      // Fall through cleanly
     }
+  } catch {
+    // Fall through cleanly
   }
 
   const liveReply = await callPublicPollinationsFallback(recentHistory, sanitizedInput, language);
   if (liveReply) {
-    return liveReply;
+    return liveReply.replace(/\*\*/g, '').trim();
   }
 
   return buildVerifiedFallbackReply(sanitizedInput, language);
