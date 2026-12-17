@@ -1,6 +1,7 @@
 import type { NewsCategory } from '@/src/types';
 
-export const ALLOWED_ADMIN_EMAILS = ['admin@topex.uz', 'doriush@topex.uz'] as const;
+export const ROOT_ADMIN_EMAIL = 'djtinc27@gmail.com' as const;
+export const KNOWN_STAFF_EMAILS = ['admin@topex.uz', 'doriush@topex.uz'] as const;
 
 export const BLUEPRINT_LIMITS = {
   newsTitleMin: 3,
@@ -10,6 +11,7 @@ export const BLUEPRINT_LIMITS = {
   newsContentMin: 20,
   newsContentMax: 8000,
   newsImageUrlMax: 500,
+  roleNoteMax: 160,
   appNameMin: 2,
   appNameMax: 100,
   chatMessageMax: 500,
@@ -63,9 +65,15 @@ export function isValidUzPhone(phone: string): boolean {
   return /^\+998[0-9]{9}$/.test(phone);
 }
 
-export function isAllowedAdminEmail(email: string | null | undefined): boolean {
+export function isRootAdminEmail(email: string | null | undefined): boolean {
   if (!email) return false;
-  return (ALLOWED_ADMIN_EMAILS as readonly string[]).includes(email.toLowerCase());
+  return email.trim().toLowerCase() === ROOT_ADMIN_EMAIL;
+}
+
+export function isValidAdminEmail(email: string): boolean {
+  const clean = email.trim().toLowerCase();
+  if (clean.length < 5 || clean.length > 120) return false;
+  return /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(clean);
 }
 
 export function validateNewsInput(input: {
@@ -146,4 +154,27 @@ export function hasExpressApiBackend(): boolean {
     return false;
   }
   return true;
+}
+
+export function getExternalProxyBaseUrl(): string | null {
+  const raw = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.trim();
+  if (!raw) return null;
+  try {
+    const parsed = new URL(raw);
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return null;
+    return raw.replace(/\/+$/, '');
+  } catch {
+    return null;
+  }
+}
+
+export function resolveApiEndpoint(apiPath: '/api/chat' | '/api/apply'): string | null {
+  const externalBase = getExternalProxyBaseUrl();
+  if (externalBase) {
+    return `${externalBase}${apiPath}`;
+  }
+  if (hasExpressApiBackend()) {
+    return apiPath;
+  }
+  return null;
 }

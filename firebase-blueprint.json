@@ -132,6 +132,94 @@
         "status",
         "createdAt"
       ]
+    },
+    "AdminRole": {
+      "title": "AdminRole",
+      "description": "Delegated administrator role and granular module permissions assigned by root admin or admin manager.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 120,
+          "pattern": "^[a-z0-9._%+\\-]+@[a-z0-9.\\-]+\\.[a-z]{2,}$",
+          "description": "Lowercased Firebase Authentication email address."
+        },
+        "canManageNews": {
+          "type": "boolean",
+          "description": "Permission to create, edit, publish, and delete news and drafts."
+        },
+        "canManageApplications": {
+          "type": "boolean",
+          "description": "Permission to view, update status, and delete admission applications."
+        },
+        "canManageAdmins": {
+          "type": "boolean",
+          "description": "Permission to assign and manage delegated administrators and their permissions."
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Optional staff role label or note."
+        },
+        "addedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "UID of the admin who granted this role."
+        },
+        "addedByEmail": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 120,
+          "description": "Email of the admin who granted this role."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of initial role assignment."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last permission update."
+        }
+      },
+      "required": [
+        "email",
+        "canManageNews",
+        "canManageApplications",
+        "canManageAdmins",
+        "addedByUid",
+        "addedByEmail",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminAccessRequest": {
+      "title": "AdminAccessRequest",
+      "description": "Request created by an authenticated Firebase user awaiting permission assignment by an admin manager.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Firebase Auth UID of the signed-in user."
+        },
+        "email": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 120,
+          "description": "Verified email address of the signed-in user."
+        },
+        "requestedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of request."
+        }
+      },
+      "required": ["uid", "email", "requestedAt"]
     }
   },
   "firestore": {
@@ -139,19 +227,31 @@
       "schema": {
         "$ref": "#/entities/NewsArticle"
       },
-      "description": "Publicly readable published news articles (strictly bounded list <= 50; admin-only writes)."
+      "description": "Publicly readable published news articles (bounded list <= 50; writes require canManageNews)."
     },
     "/news_drafts/{newsId}": {
       "schema": {
         "$ref": "#/entities/NewsArticle"
       },
-      "description": "Admin-only unpublished news drafts."
+      "description": "Unpublished news drafts restricted to admins with canManageNews."
     },
     "/applications/{applicationId}": {
       "schema": {
         "$ref": "#/entities/AdmissionApplication"
       },
-      "description": "Student admission applications (public create with strict validation; admin-only read/update/delete for PII isolation)."
+      "description": "Student admission applications (public create with strict validation; reads/updates/deletes require canManageApplications)."
+    },
+    "/admin_roles/{roleEmail}": {
+      "schema": {
+        "$ref": "#/entities/AdminRole"
+      },
+      "description": "Granular admin permissions keyed by lowercased email; self-get allowed for verified user, full management restricted to root admin or canManageAdmins."
+    },
+    "/access_requests/{requestUid}": {
+      "schema": {
+        "$ref": "#/entities/AdminAccessRequest"
+      },
+      "description": "Pending admin access requests from verified Firebase Auth users awaiting role assignment."
     }
   }
 }

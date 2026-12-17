@@ -6,10 +6,10 @@ import {
   APPLICATION_COOLDOWN_MS,
   BLUEPRINT_LIMITS,
   checkCooldown,
-  hasExpressApiBackend,
   isValidUzPhone,
   markCooldown,
   normalizeUzPhone,
+  resolveApiEndpoint,
   sanitizeSingleLine,
 } from '@/src/security/validation';
 import type { Branch, Language } from '@/src/types';
@@ -104,11 +104,12 @@ export function ApplicationForm({ language, preselectedDirectionId }: Applicatio
       const selectedDir = DIRECTIONS.find((d) => d.id === directionId);
       const selectedBranch = BRANCHES.find((b) => b.id === branchId);
 
-      // Server-side 5-minute rate limit + Telegram @TopExTexnikum_bot delivery (when Express server is active)
+      // Server-side 5-minute rate limit + Telegram @TopExTexnikum_bot delivery (when backend or proxy is active)
       let rateLimitedWaitSeconds: number | null = null;
-      if (hasExpressApiBackend()) {
+      const applyEndpoint = resolveApiEndpoint('/api/apply');
+      if (applyEndpoint) {
         try {
-          const apiRes = await fetch('/api/apply', {
+          const apiRes = await fetch(applyEndpoint, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({

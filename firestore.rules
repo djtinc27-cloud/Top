@@ -10,6 +10,13 @@ service cloud.firestore {
       return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
     }
 
+    function isValidEmailId(emailId) {
+      return emailId is string
+        && emailId.size() >= 5
+        && emailId.size() <= 120
+        && emailId.matches('^[a-z0-9._%+\\-]+@[a-z0-9.\\-]+\\.[a-z]{2,}$');
+    }
+
     function incoming() {
       return request.resource.data;
     }
@@ -22,10 +29,37 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    function isAdmin() {
+    function isVerifiedUser() {
       return isSignedIn()
         && request.auth.token.email_verified == true
-        && request.auth.token.email in ['admin@topex.uz', 'doriush@topex.uz'];
+        && request.auth.token.email is string;
+    }
+
+    function isRootAdmin() {
+      return isVerifiedUser() && request.auth.token.email.lower() == 'djtinc27@gmail.com';
+    }
+
+    function adminRoleDocPath() {
+      return /databases/$(database)/documents/admin_roles/$(request.auth.token.email.lower());
+    }
+
+    function hasAdminRoleDoc() {
+      return isVerifiedUser() && exists(adminRoleDocPath());
+    }
+
+    function canManageNews() {
+      return isRootAdmin()
+        || (hasAdminRoleDoc() && get(adminRoleDocPath()).data.canManageNews == true);
+    }
+
+    function canManageApplications() {
+      return isRootAdmin()
+        || (hasAdminRoleDoc() && get(adminRoleDocPath()).data.canManageApplications == true);
+    }
+
+    function canManageAdmins() {
+      return isRootAdmin()
+        || (hasAdminRoleDoc() && get(adminRoleDocPath()).data.canManageAdmins == true);
     }
 
     function isValidCategory(cat) {
@@ -106,12 +140,53 @@ service cloud.firestore {
         && data.createdAt == request.time;
     }
 
+    function isValidAdminRolePayload(data) {
+      return data.keys().hasAll([
+          'email',
+          'canManageNews',
+          'canManageApplications',
+          'canManageAdmins',
+          'addedByUid',
+          'addedByEmail',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'email',
+          'canManageNews',
+          'canManageApplications',
+          'canManageAdmins',
+          'note',
+          'addedByUid',
+          'addedByEmail',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidEmailId(data.email)
+        && data.canManageNews is bool
+        && data.canManageApplications is bool
+        && data.canManageAdmins is bool
+        && (!('note' in data) || (data.note is string && data.note.size() <= 160))
+        && data.addedByUid is string && data.addedByUid.size() >= 1 && data.addedByUid.size() <= 128
+        && data.addedByEmail is string && data.addedByEmail.size() >= 5 && data.addedByEmail.size() <= 120
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAccessRequest(data) {
+      return data.keys().hasAll(['uid', 'email', 'requestedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'requestedAt'])
+        && data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128
+        && isValidEmailId(data.email)
+        && data.requestedAt is timestamp;
+    }
+
     // Public published news: anyone can get a single doc or list up to 50 docs per query
     match /news/{newsId} {
       allow get: if isValidId(newsId);
       allow list: if request.query.limit != null && request.query.limit <= 50;
 
-      allow create: if isAdmin()
+      allow create: if canManageNews()
         && isValidId(newsId)
         && isValidNewsPayload(incoming(), true)
         && incoming().authorUid == request.auth.uid
@@ -119,7 +194,7 @@ service cloud.firestore {
         && incoming().createdAt == request.time
         && incoming().updatedAt == request.time;
 
-      allow update: if isAdmin()
+      allow update: if canManageNews()
         && isValidId(newsId)
         && isValidNewsPayload(incoming(), true)
         && incoming().authorUid == existing().authorUid
@@ -136,15 +211,15 @@ service cloud.firestore {
           'updatedAt'
         ]);
 
-      allow delete: if isAdmin() && isValidId(newsId);
+      allow delete: if canManageNews() && isValidId(newsId);
     }
 
-    // Unpublished drafts: strictly isolated to verified admins
+    // Unpublished drafts: strictly isolated to admins with canManageNews
     match /news_drafts/{newsId} {
-      allow get: if isAdmin() && isValidId(newsId);
-      allow list: if isAdmin() && request.query.limit != null && request.query.limit <= 50;
+      allow get: if canManageNews() && isValidId(newsId);
+      allow list: if canManageNews() && request.query.limit != null && request.query.limit <= 50;
 
-      allow create: if isAdmin()
+      allow create: if canManageNews()
         && isValidId(newsId)
         && isValidNewsPayload(incoming(), false)
         && incoming().authorUid == request.auth.uid
@@ -152,7 +227,7 @@ service cloud.firestore {
         && incoming().createdAt == request.time
         && incoming().updatedAt == request.time;
 
-      allow update: if isAdmin()
+      allow update: if canManageNews()
         && isValidId(newsId)
         && isValidNewsPayload(incoming(), false)
         && incoming().authorUid == existing().authorUid
@@ -169,17 +244,17 @@ service cloud.firestore {
           'updatedAt'
         ]);
 
-      allow delete: if isAdmin() && isValidId(newsId);
+      allow delete: if canManageNews() && isValidId(newsId);
     }
 
-    // Student admission applications: public create with strict validation; admin-only reads/status updates
+    // Student admission applications: public create with strict validation; reads/status updates require canManageApplications
     match /applications/{applicationId} {
-      allow get: if isAdmin() && isValidId(applicationId);
-      allow list: if isAdmin() && request.query.limit != null && request.query.limit <= 50;
+      allow get: if canManageApplications() && isValidId(applicationId);
+      allow list: if canManageApplications() && request.query.limit != null && request.query.limit <= 50;
 
       allow create: if isValidId(applicationId) && isValidApplication(incoming());
 
-      allow update: if isAdmin()
+      allow update: if canManageApplications()
         && isValidId(applicationId)
         && incoming().keys().hasAll([
           'fullName',
@@ -211,7 +286,68 @@ service cloud.firestore {
         && incoming().status in ['new', 'contacted', 'enrolled']
         && incoming().diff(existing()).affectedKeys().hasOnly(['status']);
 
-      allow delete: if isAdmin() && isValidId(applicationId);
+      allow delete: if canManageApplications() && isValidId(applicationId);
+    }
+
+    // Granular delegated administrator roles
+    match /admin_roles/{roleEmail} {
+      allow get: if isVerifiedUser()
+        && isValidEmailId(roleEmail)
+        && (roleEmail == request.auth.token.email.lower() || canManageAdmins());
+
+      allow list: if canManageAdmins() && request.query.limit != null && request.query.limit <= 50;
+
+      allow create: if canManageAdmins()
+        && isValidEmailId(roleEmail)
+        && roleEmail != 'djtinc27@gmail.com'
+        && isValidAdminRolePayload(incoming())
+        && incoming().email == roleEmail
+        && incoming().addedByUid == request.auth.uid
+        && incoming().addedByEmail == request.auth.token.email.lower()
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if canManageAdmins()
+        && isValidEmailId(roleEmail)
+        && roleEmail != 'djtinc27@gmail.com'
+        && isValidAdminRolePayload(incoming())
+        && incoming().email == existing().email
+        && incoming().addedByUid == existing().addedByUid
+        && incoming().addedByEmail == existing().addedByEmail
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'canManageNews',
+          'canManageApplications',
+          'canManageAdmins',
+          'note',
+          'updatedAt'
+        ]);
+
+      allow delete: if canManageAdmins()
+        && isValidEmailId(roleEmail)
+        && roleEmail != 'djtinc27@gmail.com';
+    }
+
+    // Access requests from verified Firebase Auth users awaiting role assignment
+    match /access_requests/{requestUid} {
+      allow get: if isVerifiedUser()
+        && isValidId(requestUid)
+        && (requestUid == request.auth.uid || canManageAdmins());
+
+      allow list: if canManageAdmins() && request.query.limit != null && request.query.limit <= 50;
+
+      allow create, update: if isVerifiedUser()
+        && isValidId(requestUid)
+        && requestUid == request.auth.uid
+        && isValidAccessRequest(incoming())
+        && incoming().uid == request.auth.uid
+        && incoming().email == request.auth.token.email.lower()
+        && incoming().requestedAt == request.time;
+
+      allow delete: if isVerifiedUser()
+        && isValidId(requestUid)
+        && (requestUid == request.auth.uid || canManageAdmins());
     }
   }
 }

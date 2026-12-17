@@ -115,3 +115,28 @@ export interface ChatMessage {
   createdAt: number;
   isError?: boolean;
 }
+
+export interface AdminPermissions {
+  isRoot: boolean;
+  canManageNews: boolean;
+  canManageApplications: boolean;
+  canManageAdmins: boolean;
+}
+
+export interface AdminRoleRecord {
+  email: string;
+  canManageNews: boolean;
+  canManageApplications: boolean;
+  canManageAdmins: boolean;
+  note: string;
+  addedByUid: string;
+  addedByEmail: string;
+  createdAtMs: number;
+  updatedAtMs: number;
+}
+
+export interface AdminAccessRequestRecord {
+  uid: string;
+  email: string;
+  requestedAtMs: number;
+}

@@ -119,6 +119,26 @@ async function startServer() {
   app.set('trust proxy', 1);
   app.use(express.json({ limit: '64kb' }));
 
+  const ALLOWED_ORIGINS = new Set([
+    'https://djtinc27-cloud.github.io',
+    'http://localhost:3000',
+    'http://127.0.0.1:3000',
+  ]);
+  app.use('/api', (req: Request, res: Response, next) => {
+    const origin = req.headers.origin;
+    if (origin && ALLOWED_ORIGINS.has(origin)) {
+      res.setHeader('Access-Control-Allow-Origin', origin);
+      res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+      res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+      res.setHeader('Vary', 'Origin');
+    }
+    if (req.method === 'OPTIONS') {
+      res.status(204).end();
+      return;
+    }
+    next();
+  });
+
   // Healthcheck
   app.get('/api/health', (_req: Request, res: Response) => {
     res.json({ ok: true });
@@ -165,7 +185,12 @@ async function startServer() {
       .map((item) => ({
         role: item.role,
         content: sanitizeText(item.content, 1000),
-      }));
+      }))
+      .filter((item) => item.content.length > 0);
+
+    while (safeHistory.length > 0 && safeHistory[0].role !== 'user') {
+      safeHistory.shift();
+    }
 
     const messages = [
       {

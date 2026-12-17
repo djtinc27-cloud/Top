@@ -2,8 +2,8 @@ import { BRANCHES, BRAND_INFO, DIRECTIONS, PRICING_DATA } from '@/src/data/topex
 import {
   BLUEPRINT_LIMITS,
   checkCooldown,
-  hasExpressApiBackend,
   markCooldown,
+  resolveApiEndpoint,
   sanitizePlainText,
 } from '@/src/security/validation';
 import type { ChatMessage, Language } from '@/src/types';
@@ -190,10 +190,10 @@ export async function askPollinationsAdvisor(
 
   const recentHistory = sanitizeHistoryForOpenAI(history);
 
-  // Only call /api/chat when Express backend is present (avoids 405 errors on static GitHub Pages)
-  if (hasExpressApiBackend()) {
+  const chatEndpoint = resolveApiEndpoint('/api/chat');
+  if (chatEndpoint) {
     try {
-      const res = await fetch('/api/chat', {
+      const res = await fetch(chatEndpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

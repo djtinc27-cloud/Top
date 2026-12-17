@@ -13,6 +13,7 @@ import {
   collection,
   deleteDoc,
   doc,
+  getDoc,
   getDocFromServer,
   getDocs,
   getFirestore,
@@ -28,11 +29,19 @@ import {
 import firebaseConfig from '../../firebase-applet-config.json';
 import {
   BLUEPRINT_LIMITS,
-  isAllowedAdminEmail,
+  isRootAdminEmail,
+  isValidAdminEmail,
   sanitizePlainText,
   sanitizeSingleLine,
 } from '@/src/security/validation';
-import type { AdmissionApplication, NewsArticle, NewsCategory } from '@/src/types';
+import type {
+  AdminAccessRequestRecord,
+  AdminPermissions,
+  AdminRoleRecord,
+  AdmissionApplication,
+  NewsArticle,
+  NewsCategory,
+} from '@/src/types';
 
 export enum OperationType {
   CREATE = 'create',
@@ -188,7 +197,7 @@ export async function saveNewsArticle(
     published: boolean;
   }
 ): Promise<string> {
-  if (!user.emailVerified || !isAllowedAdminEmail(user.email)) {
+  if (!user.emailVerified || !user.email) {
     throw new Error('Доступ запрещён: требуется подтверждённый email администратора.');
   }
 
@@ -338,4 +347,184 @@ export async function resendVerificationEmail(user: User): Promise<void> {
 
 export async function signOutAdmin(): Promise<void> {
   await signOut(auth);
+}
+
+// ============================================================
+// Granular RBAC & Access Request Management
+// ============================================================
+
+export async function fetchMyAdminPermissions(user: User): Promise<AdminPermissions> {
+  if (!user.email || !user.emailVerified) {
+    return {
+      isRoot: false,
+      canManageNews: false,
+      canManageApplications: false,
+      canManageAdmins: false,
+    };
+  }
+
+  const normalizedEmail = user.email.trim().toLowerCase();
+  if (isRootAdminEmail(normalizedEmail)) {
+    return {
+      isRoot: true,
+      canManageNews: true,
+      canManageApplications: true,
+      canManageAdmins: true,
+    };
+  }
+
+  const path = `admin_roles/${normalizedEmail}`;
+  try {
+    const snap = await getDoc(doc(db, 'admin_roles', normalizedEmail));
+    if (!snap.exists()) {
+      return {
+        isRoot: false,
+        canManageNews: false,
+        canManageApplications: false,
+        canManageAdmins: false,
+      };
+    }
+    const data = snap.data();
+    return {
+      isRoot: false,
+      canManageNews: Boolean(data.canManageNews),
+      canManageApplications: Boolean(data.canManageApplications),
+      canManageAdmins: Boolean(data.canManageAdmins),
+    };
+  } catch (error) {
+    handleFirestoreError(error, OperationType.GET, path);
+  }
+}
+
+export async function fetchAdminRoles(): Promise<AdminRoleRecord[]> {
+  const path = 'admin_roles';
+  try {
+    const q = query(collection(db, path), orderBy('updatedAt', 'desc'), limit(50));
+    const snap = await getDocs(q);
+    return snap.docs.map((d) => {
+      const data = d.data();
+      return {
+        email: typeof data.email === 'string' ? data.email : d.id,
+        canManageNews: Boolean(data.canManageNews),
+        canManageApplications: Boolean(data.canManageApplications),
+        canManageAdmins: Boolean(data.canManageAdmins),
+        note: typeof data.note === 'string' ? data.note : '',
+        addedByUid: typeof data.addedByUid === 'string' ? data.addedByUid : '',
+        addedByEmail: typeof data.addedByEmail === 'string' ? data.addedByEmail : '',
+        createdAtMs: toMillis(data.createdAt),
+        updatedAtMs: toMillis(data.updatedAt),
+      };
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, path);
+  }
+}
+
+export async function saveAdminRole(
+  actor: User,
+  payload: {
+    email: string;
+    canManageNews: boolean;
+    canManageApplications: boolean;
+    canManageAdmins: boolean;
+    note?: string;
+  }
+): Promise<void> {
+  if (!actor.email || !actor.emailVerified) {
+    throw new Error('Требуется подтверждённый аккаунт.');
+  }
+  const targetEmail = payload.email.trim().toLowerCase();
+  if (!isValidAdminEmail(targetEmail)) {
+    throw new Error('Введите корректный email пользователя из Firebase Authentication.');
+  }
+  if (isRootAdminEmail(targetEmail)) {
+    throw new Error('Главный администратор уже обладает постоянным полным доступом.');
+  }
+
+  const cleanNote = sanitizeSingleLine(payload.note || '', BLUEPRINT_LIMITS.roleNoteMax);
+  const roleRef = doc(db, 'admin_roles', targetEmail);
+  const path = `admin_roles/${targetEmail}`;
+
+  try {
+    const existingSnap = await getDoc(roleRef);
+    if (existingSnap.exists()) {
+      await updateDoc(roleRef, {
+        canManageNews: Boolean(payload.canManageNews),
+        canManageApplications: Boolean(payload.canManageApplications),
+        canManageAdmins: Boolean(payload.canManageAdmins),
+        note: cleanNote,
+        updatedAt: serverTimestamp(),
+      });
+    } else {
+      await setDoc(roleRef, {
+        email: targetEmail,
+        canManageNews: Boolean(payload.canManageNews),
+        canManageApplications: Boolean(payload.canManageApplications),
+        canManageAdmins: Boolean(payload.canManageAdmins),
+        note: cleanNote,
+        addedByUid: actor.uid,
+        addedByEmail: actor.email.trim().toLowerCase(),
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+    }
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+export async function deleteAdminRole(email: string): Promise<void> {
+  const targetEmail = email.trim().toLowerCase();
+  if (isRootAdminEmail(targetEmail)) {
+    throw new Error('Нельзя удалить главного администратора.');
+  }
+  const path = `admin_roles/${targetEmail}`;
+  try {
+    await deleteDoc(doc(db, 'admin_roles', targetEmail));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+
+export async function submitAccessRequest(user: User): Promise<void> {
+  if (!user.email || !user.emailVerified) {
+    throw new Error('Сначала подтвердите email.');
+  }
+  const path = `access_requests/${user.uid}`;
+  try {
+    await setDoc(doc(db, 'access_requests', user.uid), {
+      uid: user.uid,
+      email: user.email.trim().toLowerCase(),
+      requestedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+export async function fetchAccessRequests(): Promise<AdminAccessRequestRecord[]> {
+  const path = 'access_requests';
+  try {
+    const q = query(collection(db, path), orderBy('requestedAt', 'desc'), limit(50));
+    const snap = await getDocs(q);
+    return snap.docs.map((d) => {
+      const data = d.data();
+      return {
+        uid: typeof data.uid === 'string' ? data.uid : d.id,
+        email: typeof data.email === 'string' ? data.email : '',
+        requestedAtMs: toMillis(data.requestedAt),
+      };
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, path);
+  }
+}
+
+export async function dismissAccessRequest(uid: string): Promise<void> {
+  const path = `access_requests/${uid}`;
+  try {
+    await deleteDoc(doc(db, 'access_requests', uid));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
 }
