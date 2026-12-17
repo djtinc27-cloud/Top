@@ -1,0 +1,157 @@
+{
+  "entities": {
+    "NewsArticle": {
+      "title": "NewsArticle",
+      "description": "Published news article displayed in the public Topex Texnikum news feed.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160,
+          "description": "Headline of the news article."
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 400,
+          "description": "Short summary shown on the news card."
+        },
+        "content": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 8000,
+          "description": "Full plain-text body of the news article."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Набор", "Олимпиады", "Партнёры", "Кампус"],
+          "description": "News category label."
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "pattern": "^$|^https://.+",
+          "description": "Optional HTTPS image URL for article cover."
+        },
+        "published": {
+          "type": "boolean",
+          "description": "Publication flag (always true in public /news collection)."
+        },
+        "authorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Firebase Auth UID of the admin author."
+        },
+        "authorEmail": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 120,
+          "description": "Verified admin email address."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of article creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": [
+        "title",
+        "summary",
+        "content",
+        "category",
+        "published",
+        "authorUid",
+        "authorEmail",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdmissionApplication": {
+      "title": "AdmissionApplication",
+      "description": "Prospective student application submitted via the landing form.",
+      "type": "object",
+      "properties": {
+        "fullName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Applicant full name."
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 9,
+          "maxLength": 20,
+          "pattern": "^\\+998[0-9]{9}$",
+          "description": "Uzbekistan phone number in +998XXXXXXXXX format."
+        },
+        "directionId": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60,
+          "description": "Selected faculty/program identifier."
+        },
+        "studyLanguage": {
+          "type": "string",
+          "enum": ["ru", "uz"],
+          "description": "Preferred exam and instruction language."
+        },
+        "branchId": {
+          "type": "string",
+          "enum": ["chilonzor", "sergeli", "yunusobod", "german"],
+          "description": "Preferred campus branch."
+        },
+        "consent": {
+          "type": "boolean",
+          "description": "Applicant consent to personal data processing."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["new", "contacted", "enrolled"],
+          "description": "Application processing status."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of submission."
+        }
+      },
+      "required": [
+        "fullName",
+        "phone",
+        "directionId",
+        "studyLanguage",
+        "branchId",
+        "consent",
+        "status",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/news/{newsId}": {
+      "schema": {
+        "$ref": "#/entities/NewsArticle"
+      },
+      "description": "Publicly readable published news articles (strictly bounded list <= 50; admin-only writes)."
+    },
+    "/news_drafts/{newsId}": {
+      "schema": {
+        "$ref": "#/entities/NewsArticle"
+      },
+      "description": "Admin-only unpublished news drafts."
+    },
+    "/applications/{applicationId}": {
+      "schema": {
+        "$ref": "#/entities/AdmissionApplication"
+      },
+      "description": "Student admission applications (public create with strict validation; admin-only read/update/delete for PII isolation)."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Topex Texnikum",
+  "description": "Частный офлайн-техникум в Ташкенте: 8 лицензированных направлений, 2 года обучения, диплом государственного образца, 4 филиала и Германский техникум.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,217 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in ['admin@topex.uz', 'doriush@topex.uz'];
+    }
+
+    function isValidCategory(cat) {
+      return cat in ['Набор', 'Олимпиады', 'Партнёры', 'Кампус'];
+    }
+
+    function isValidImageUrl(url) {
+      return url is string
+        && url.size() <= 500
+        && (url == '' || url.matches('^https://.+'));
+    }
+
+    function isValidNewsPayload(data, requirePublishedTrue) {
+      return data.keys().hasAll([
+          'title',
+          'summary',
+          'content',
+          'category',
+          'published',
+          'authorUid',
+          'authorEmail',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'title',
+          'summary',
+          'content',
+          'category',
+          'imageUrl',
+          'published',
+          'authorUid',
+          'authorEmail',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.title is string && data.title.size() >= 3 && data.title.size() <= 160
+        && data.summary is string && data.summary.size() >= 10 && data.summary.size() <= 400
+        && data.content is string && data.content.size() >= 20 && data.content.size() <= 8000
+        && isValidCategory(data.category)
+        && (!('imageUrl' in data) || isValidImageUrl(data.imageUrl))
+        && data.published is bool
+        && (!requirePublishedTrue || data.published == true)
+        && data.authorUid is string && data.authorUid.size() >= 1 && data.authorUid.size() <= 128
+        && data.authorEmail is string && data.authorEmail.size() >= 5 && data.authorEmail.size() <= 120
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidApplication(data) {
+      return data.keys().hasAll([
+          'fullName',
+          'phone',
+          'directionId',
+          'studyLanguage',
+          'branchId',
+          'consent',
+          'status',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'fullName',
+          'phone',
+          'directionId',
+          'studyLanguage',
+          'branchId',
+          'consent',
+          'status',
+          'createdAt'
+        ])
+        && data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 100
+        && data.phone is string && data.phone.size() == 13 && data.phone.matches('^\\+998[0-9]{9}$')
+        && data.directionId is string && data.directionId.size() >= 2 && data.directionId.size() <= 60
+        && data.studyLanguage in ['ru', 'uz']
+        && data.branchId in ['chilonzor', 'sergeli', 'yunusobod', 'german']
+        && data.consent == true
+        && data.status == 'new'
+        && data.createdAt == request.time;
+    }
+
+    // Public published news: anyone can get a single doc or list up to 50 docs per query
+    match /news/{newsId} {
+      allow get: if isValidId(newsId);
+      allow list: if request.query.limit != null && request.query.limit <= 50;
+
+      allow create: if isAdmin()
+        && isValidId(newsId)
+        && isValidNewsPayload(incoming(), true)
+        && incoming().authorUid == request.auth.uid
+        && incoming().authorEmail == request.auth.token.email
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isAdmin()
+        && isValidId(newsId)
+        && isValidNewsPayload(incoming(), true)
+        && incoming().authorUid == existing().authorUid
+        && incoming().authorEmail == existing().authorEmail
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title',
+          'summary',
+          'content',
+          'category',
+          'imageUrl',
+          'published',
+          'updatedAt'
+        ]);
+
+      allow delete: if isAdmin() && isValidId(newsId);
+    }
+
+    // Unpublished drafts: strictly isolated to verified admins
+    match /news_drafts/{newsId} {
+      allow get: if isAdmin() && isValidId(newsId);
+      allow list: if isAdmin() && request.query.limit != null && request.query.limit <= 50;
+
+      allow create: if isAdmin()
+        && isValidId(newsId)
+        && isValidNewsPayload(incoming(), false)
+        && incoming().authorUid == request.auth.uid
+        && incoming().authorEmail == request.auth.token.email
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isAdmin()
+        && isValidId(newsId)
+        && isValidNewsPayload(incoming(), false)
+        && incoming().authorUid == existing().authorUid
+        && incoming().authorEmail == existing().authorEmail
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title',
+          'summary',
+          'content',
+          'category',
+          'imageUrl',
+          'published',
+          'updatedAt'
+        ]);
+
+      allow delete: if isAdmin() && isValidId(newsId);
+    }
+
+    // Student admission applications: public create with strict validation; admin-only reads/status updates
+    match /applications/{applicationId} {
+      allow get: if isAdmin() && isValidId(applicationId);
+      allow list: if isAdmin() && request.query.limit != null && request.query.limit <= 50;
+
+      allow create: if isValidId(applicationId) && isValidApplication(incoming());
+
+      allow update: if isAdmin()
+        && isValidId(applicationId)
+        && incoming().keys().hasAll([
+          'fullName',
+          'phone',
+          'directionId',
+          'studyLanguage',
+          'branchId',
+          'consent',
+          'status',
+          'createdAt'
+        ])
+        && incoming().keys().hasOnly([
+          'fullName',
+          'phone',
+          'directionId',
+          'studyLanguage',
+          'branchId',
+          'consent',
+          'status',
+          'createdAt'
+        ])
+        && incoming().fullName == existing().fullName
+        && incoming().phone == existing().phone
+        && incoming().directionId == existing().directionId
+        && incoming().studyLanguage == existing().studyLanguage
+        && incoming().branchId == existing().branchId
+        && incoming().consent == existing().consent
+        && incoming().createdAt == existing().createdAt
+        && incoming().status in ['new', 'contacted', 'enrolled']
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status']);
+
+      allow delete: if isAdmin() && isValidId(applicationId);
+    }
+  }
+}
