@@ -40,7 +40,7 @@ export function Header({
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:gap-8 sm:px-6">
         {/* Zone 1: Single-line Brand Wordmark */}
         <a
-          href={isAdminView ? '/' : '#top'}
+          href={isAdminView ? './' : '#top'}
           onClick={handleLinkClick}
           className="flex shrink-0 items-center gap-2.5 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1D4ED8]"
         >
@@ -111,7 +111,7 @@ export function Header({
             </a>
           ) : (
             <a
-              href="/"
+              href="./"
               className="inline-flex min-h-[40px] shrink-0 items-center justify-center whitespace-nowrap rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-800 transition-colors hover:bg-slate-50"
             >
               {language === 'ru' ? 'На сайт' : language === 'uz' ? 'Saytga' : 'Back to Site'}

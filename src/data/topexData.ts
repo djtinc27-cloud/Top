@@ -1,3 +1,13 @@
+import heroCampusImg from '@/src/assets/images/hero_topex_campus_1797531205863.jpg';
+import germanCampusImg from '@/src/assets/images/german_program_campus_1797531205917.jpg';
+import itLabImg from '@/src/assets/images/it_lab_students_1797531205816.jpg';
+import chemLabImg from '@/src/assets/images/chemistry_pharma_lab_1797531206720.jpg';
+import designStudioImg from '@/src/assets/images/design_hospitality_studio_1797531206782.jpg';
+import dormRoomImg from '@/src/assets/images/gallery_dormitory_room_1797536853473.jpg';
+import olympiadHallImg from '@/src/assets/images/gallery_olympiad_hall_1797536853578.jpg';
+import libraryStudyImg from '@/src/assets/images/gallery_library_study_1797536854917.jpg';
+import hotelPracticeImg from '@/src/assets/images/gallery_hotel_practice_1797536855617.jpg';
+import graduationImg from '@/src/assets/images/gallery_graduation_diploma_1797536854230.jpg';
 import type {
   Branch,
   Direction,
@@ -27,16 +37,16 @@ export const BRAND_INFO = {
 };
 
 export const CAMPUS_IMAGES = {
-  hero: '/src/assets/images/hero_topex_campus_1797531205863.jpg',
-  german: '/src/assets/images/german_program_campus_1797531205917.jpg',
-  itLab: '/src/assets/images/it_lab_students_1797531205816.jpg',
-  chemLab: '/src/assets/images/chemistry_pharma_lab_1797531206720.jpg',
-  designStudio: '/src/assets/images/design_hospitality_studio_1797531206782.jpg',
-  dormRoom: '/src/assets/images/gallery_dormitory_room_1797536853473.jpg',
-  olympiadHall: '/src/assets/images/gallery_olympiad_hall_1797536853578.jpg',
-  libraryStudy: '/src/assets/images/gallery_library_study_1797536854917.jpg',
-  hotelPractice: '/src/assets/images/gallery_hotel_practice_1797536855617.jpg',
-  graduation: '/src/assets/images/gallery_graduation_diploma_1797536854230.jpg',
+  hero: heroCampusImg,
+  german: germanCampusImg,
+  itLab: itLabImg,
+  chemLab: chemLabImg,
+  designStudio: designStudioImg,
+  dormRoom: dormRoomImg,
+  olympiadHall: olympiadHallImg,
+  libraryStudy: libraryStudyImg,
+  hotelPractice: hotelPracticeImg,
+  graduation: graduationImg,
 };
 
 export const PRICING_DATA = {

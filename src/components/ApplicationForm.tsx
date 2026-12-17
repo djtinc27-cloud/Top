@@ -103,26 +103,35 @@ export function ApplicationForm({ language, preselectedDirectionId }: Applicatio
       const selectedDir = DIRECTIONS.find((d) => d.id === directionId);
       const selectedBranch = BRANCHES.find((b) => b.id === branchId);
 
-      // Server-side 5-minute rate limit + Telegram @TopExTexnikum_bot delivery
-      const apiRes = await fetch('/api/apply', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          fullName: cleanName,
-          phone: normalizedPhone,
-          directionTitle: selectedDir ? selectedDir.title.ru : directionId,
-          studyLanguage,
-          branchName: selectedBranch ? selectedBranch.name.ru : branchId,
-          consent,
-          website_url: honeypot,
-        }),
-      });
+      // Server-side 5-minute rate limit + Telegram @TopExTexnikum_bot delivery (when Express server is active)
+      let rateLimitedWaitSeconds: number | null = null;
+      try {
+        const apiRes = await fetch('/api/apply', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            fullName: cleanName,
+            phone: normalizedPhone,
+            directionTitle: selectedDir ? selectedDir.title.ru : directionId,
+            studyLanguage,
+            branchName: selectedBranch ? selectedBranch.name.ru : branchId,
+            consent,
+            website_url: honeypot,
+          }),
+        });
 
-      if (apiRes.status === 429) {
-        const rateData = (await apiRes.json()) as { waitSeconds?: number };
-        const waitSec = typeof rateData.waitSeconds === 'number' ? rateData.waitSeconds : 300;
-        markCooldown('application-submit', waitSec * 1000);
-        setErrorMsg(`${copy.cooldownMsg} ${formatWaitTime(waitSec, language)}`);
+        if (apiRes.status === 429) {
+          const rateData = (await apiRes.json()) as { waitSeconds?: number };
+          rateLimitedWaitSeconds =
+            typeof rateData.waitSeconds === 'number' ? rateData.waitSeconds : 300;
+        }
+      } catch {
+        // Static hosting fallback (e.g., GitHub Pages where /api/apply is not available)
+      }
+
+      if (rateLimitedWaitSeconds !== null) {
+        markCooldown('application-submit', rateLimitedWaitSeconds * 1000);
+        setErrorMsg(`${copy.cooldownMsg} ${formatWaitTime(rateLimitedWaitSeconds, language)}`);
         return;
       }
 
