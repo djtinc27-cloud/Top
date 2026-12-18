@@ -4,6 +4,7 @@ import {
   AlertCircle,
   CheckCircle2,
   Edit3,
+  GraduationCap,
   KeyRound,
   LogOut,
   Plus,
@@ -20,6 +21,7 @@ import {
   deleteAdminRole,
   deleteApplication,
   deleteNewsArticle,
+  deleteTeacherProfile,
   dismissAccessRequest,
   fetchAccessRequests,
   fetchAdminDrafts,
@@ -27,9 +29,12 @@ import {
   fetchApplications,
   fetchMyAdminPermissions,
   fetchPublishedNews,
+  fetchPublishedTeachers,
+  fetchTeacherDrafts,
   resendVerificationEmail,
   saveAdminRole,
   saveNewsArticle,
+  saveTeacherProfile,
   signInAdminWithEmail,
   signInAdminWithGoogle,
   signOutAdmin,
@@ -43,8 +48,9 @@ import {
   NEWS_CATEGORIES,
   ROOT_ADMIN_EMAIL,
   validateNewsInput,
+  validateTeacherInput,
 } from '@/src/security/validation';
-import { BRANCHES, DIRECTIONS } from '@/src/data/topexData';
+import { BRANCHES, DEFAULT_TEACHERS, DIRECTIONS } from '@/src/data/topexData';
 import type {
   AdminAccessRequestRecord,
   AdminPermissions,
@@ -53,21 +59,24 @@ import type {
   Language,
   NewsArticle,
   NewsCategory,
+  TeacherProfile,
 } from '@/src/types';
 
 interface AdminPanelProps {
   language: Language;
   onNewsMutated: () => void;
+  onTeachersMutated?: () => void;
 }
 
 const EMPTY_PERMS: AdminPermissions = {
   isRoot: false,
   canManageNews: false,
+  canManageTeachers: false,
   canManageApplications: false,
   canManageAdmins: false,
 };
 
-export function AdminPanel({ language, onNewsMutated }: AdminPanelProps) {
+export function AdminPanel({ language, onNewsMutated, onTeachersMutated }: AdminPanelProps) {
   const [authReady, setAuthReady] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const [permsLoading, setPermsLoading] = useState(false);
@@ -81,14 +90,16 @@ export function AdminPanel({ language, onNewsMutated }: AdminPanelProps) {
   const [accessRequestSent, setAccessRequestSent] = useState(false);
   const [accessRequestLoading, setAccessRequestLoading] = useState(false);
 
-  const [activeTab, setActiveTab] = useState<'news' | 'applications' | 'admins'>('news');
+  const [activeTab, setActiveTab] = useState<'news' | 'teachers' | 'applications' | 'admins'>('news');
   const [newsList, setNewsList] = useState<NewsArticle[]>([]);
+  const [teachersList, setTeachersList] = useState<TeacherProfile[]>([]);
   const [appsList, setAppsList] = useState<AdmissionApplication[]>([]);
   const [adminRoles, setAdminRoles] = useState<AdminRoleRecord[]>([]);
   const [accessRequests, setAccessRequests] = useState<AdminAccessRequestRecord[]>([]);
   const [dataLoading, setDataLoading] = useState(false);
   const [dataError, setDataError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
+  const [teacherSearchQuery, setTeacherSearchQuery] = useState('');
 
   // News Editor state
   const [editingId, setEditingId] = useState<string | undefined>(undefined);
@@ -103,10 +114,29 @@ export function AdminPanel({ language, onNewsMutated }: AdminPanelProps) {
   const [formSuccess, setFormSuccess] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
+  // Teacher & Diploma Editor state
+  const [editingTeacherId, setEditingTeacherId] = useState<string | undefined>(undefined);
+  const [editingTeacherWasPublished, setEditingTeacherWasPublished] = useState<boolean>(true);
+  const [teacherName, setTeacherName] = useState('');
+  const [teacherRole, setTeacherRole] = useState('');
+  const [teacherDirectionId, setTeacherDirectionId] = useState(DIRECTIONS[0].id);
+  const [teacherExperience, setTeacherExperience] = useState('5');
+  const [teacherLanguage, setTeacherLanguage] = useState<'ru' | 'uz' | 'de' | 'ru-uz'>('ru-uz');
+  const [teacherBio, setTeacherBio] = useState('');
+  const [teacherPhotoUrl, setTeacherPhotoUrl] = useState('');
+  const [teacherDiplomaTitle, setTeacherDiplomaTitle] = useState('');
+  const [teacherDiplomaUrl, setTeacherDiplomaUrl] = useState('');
+  const [teacherDisplayOrder, setTeacherDisplayOrder] = useState('10');
+  const [teacherPublished, setTeacherPublished] = useState(true);
+  const [teacherFormError, setTeacherFormError] = useState<string | null>(null);
+  const [teacherFormSuccess, setTeacherFormSuccess] = useState<string | null>(null);
+  const [teacherSaving, setTeacherSaving] = useState(false);
+
   // Admin Role Assignment form state
   const [roleEmail, setRoleEmail] = useState('');
   const [roleNote, setRoleNote] = useState('');
   const [permNews, setPermNews] = useState(true);
+  const [permTeachers, setPermTeachers] = useState(true);
   const [permApps, setPermApps] = useState(true);
   const [permAdmins, setPermAdmins] = useState(false);
   const [roleSaving, setRoleSaving] = useState(false);
@@ -126,7 +156,11 @@ export function AdminPanel({ language, onNewsMutated }: AdminPanelProps) {
   }, []);
 
   const hasAnyAdminAccess =
-    perms.isRoot || perms.canManageNews || perms.canManageApplications || perms.canManageAdmins;
+    perms.isRoot ||
+    perms.canManageNews ||
+    perms.canManageTeachers ||
+    perms.canManageApplications ||
+    perms.canManageAdmins;
 
   const loadPermissions = useCallback(async (currentUser: User | null) => {
     if (!currentUser || !currentUser.emailVerified) {
@@ -138,7 +172,17 @@ export function AdminPanel({ language, onNewsMutated }: AdminPanelProps) {
       const resolved = await fetchMyAdminPermissions(currentUser);
       setPerms(resolved);
       if (resolved.canManageNews) {
-        setActiveTab((prev) => (prev === 'applications' && resolved.canManageApplications ? prev : prev === 'admins' && resolved.canManageAdmins ? prev : 'news'));
+        setActiveTab((prev) =>
+          prev === 'teachers' && resolved.canManageTeachers
+            ? prev
+            : prev === 'applications' && resolved.canManageApplications
+            ? prev
+            : prev === 'admins' && resolved.canManageAdmins
+            ? prev
+            : 'news'
+        );
+      } else if (resolved.canManageTeachers) {
+        setActiveTab('teachers');
       } else if (resolved.canManageApplications) {
         setActiveTab('applications');
       } else if (resolved.canManageAdmins) {
@@ -162,18 +206,25 @@ export function AdminPanel({ language, onNewsMutated }: AdminPanelProps) {
     setDataLoading(true);
     setDataError(null);
     try {
-      const [publishedItems, draftItems, apps, roles, requests] = await Promise.all([
-        perms.canManageNews ? fetchPublishedNews(50) : Promise.resolve([]),
-        perms.canManageNews ? fetchAdminDrafts() : Promise.resolve([]),
-        perms.canManageApplications ? fetchApplications() : Promise.resolve([]),
-        perms.canManageAdmins ? fetchAdminRoles() : Promise.resolve([]),
-        perms.canManageAdmins ? fetchAccessRequests() : Promise.resolve([]),
-      ]);
+      const [publishedItems, draftItems, publishedTeachers, draftTeachers, apps, roles, requests] =
+        await Promise.all([
+          perms.canManageNews ? fetchPublishedNews(50) : Promise.resolve([]),
+          perms.canManageNews ? fetchAdminDrafts() : Promise.resolve([]),
+          perms.canManageTeachers ? fetchPublishedTeachers(50) : Promise.resolve([]),
+          perms.canManageTeachers ? fetchTeacherDrafts() : Promise.resolve([]),
+          perms.canManageApplications ? fetchApplications() : Promise.resolve([]),
+          perms.canManageAdmins ? fetchAdminRoles() : Promise.resolve([]),
+          perms.canManageAdmins ? fetchAccessRequests() : Promise.resolve([]),
+        ]);
 
-      const combined = [...draftItems, ...publishedItems]
+      const combinedNews = [...draftItems, ...publishedItems]
         .sort((a, b) => b.createdAtMs - a.createdAtMs)
         .slice(0, 50);
-      setNewsList(combined);
+      const combinedTeachers = [...draftTeachers, ...publishedTeachers]
+        .sort((a, b) => a.displayOrder - b.displayOrder || b.updatedAtMs - a.updatedAtMs)
+        .slice(0, 50);
+      setNewsList(combinedNews);
+      setTeachersList(combinedTeachers);
       setAppsList(apps);
       setAdminRoles(roles);
       setAccessRequests(requests);
@@ -182,7 +233,13 @@ export function AdminPanel({ language, onNewsMutated }: AdminPanelProps) {
     } finally {
       setDataLoading(false);
     }
-  }, [hasAnyAdminAccess, perms.canManageAdmins, perms.canManageApplications, perms.canManageNews]);
+  }, [
+    hasAnyAdminAccess,
+    perms.canManageAdmins,
+    perms.canManageApplications,
+    perms.canManageNews,
+    perms.canManageTeachers,
+  ]);
 
   useEffect(() => {
     if (authReady && hasAnyAdminAccess) {
@@ -355,17 +412,152 @@ export function AdminPanel({ language, onNewsMutated }: AdminPanelProps) {
     }
   };
 
+  const resetTeacherEditor = () => {
+    setEditingTeacherId(undefined);
+    setEditingTeacherWasPublished(true);
+    setTeacherName('');
+    setTeacherRole('');
+    setTeacherDirectionId(DIRECTIONS[0].id);
+    setTeacherExperience('5');
+    setTeacherLanguage('ru-uz');
+    setTeacherBio('');
+    setTeacherPhotoUrl('');
+    setTeacherDiplomaTitle('');
+    setTeacherDiplomaUrl('');
+    setTeacherDisplayOrder('10');
+    setTeacherPublished(true);
+    setTeacherFormError(null);
+  };
+
+  const startEditTeacher = (teacher: TeacherProfile) => {
+    setEditingTeacherId(teacher.id);
+    setEditingTeacherWasPublished(teacher.published);
+    setTeacherName(teacher.fullName);
+    setTeacherRole(teacher.roleTitle);
+    setTeacherDirectionId(teacher.directionId);
+    setTeacherExperience(String(teacher.experienceYears));
+    setTeacherLanguage(teacher.teachingLanguage);
+    setTeacherBio(teacher.bio);
+    setTeacherPhotoUrl(teacher.photoUrl || '');
+    setTeacherDiplomaTitle(teacher.diplomaTitle || '');
+    setTeacherDiplomaUrl(teacher.diplomaUrl || '');
+    setTeacherDisplayOrder(String(teacher.displayOrder));
+    setTeacherPublished(teacher.published);
+    setTeacherFormError(null);
+    setTeacherFormSuccess(null);
+  };
+
+  const handleSaveTeacher = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!user || !perms.canManageTeachers) return;
+    setTeacherFormError(null);
+    setTeacherFormSuccess(null);
+
+    const parsedExp = Number(teacherExperience);
+    const validationErr = validateTeacherInput({
+      fullName: teacherName,
+      roleTitle: teacherRole,
+      directionId: teacherDirectionId,
+      experienceYears: parsedExp,
+      teachingLanguage: teacherLanguage,
+      bio: teacherBio,
+      photoUrl: teacherPhotoUrl,
+      diplomaTitle: teacherDiplomaTitle,
+      diplomaUrl: teacherDiplomaUrl,
+    });
+    if (validationErr) {
+      setTeacherFormError(validationErr);
+      return;
+    }
+
+    setTeacherSaving(true);
+    try {
+      await saveTeacherProfile(user, {
+        id: editingTeacherId,
+        wasPublished: editingTeacherWasPublished,
+        fullName: teacherName,
+        roleTitle: teacherRole,
+        directionId: teacherDirectionId,
+        experienceYears: parsedExp,
+        teachingLanguage: teacherLanguage,
+        bio: teacherBio,
+        photoUrl: teacherPhotoUrl,
+        diplomaTitle: teacherDiplomaTitle,
+        diplomaUrl: teacherDiplomaUrl,
+        displayOrder: Number(teacherDisplayOrder) || 10,
+        published: teacherPublished,
+      });
+      setTeacherFormSuccess(
+        editingTeacherId ? 'Профиль преподавателя обновлён.' : 'Преподаватель сохранён.'
+      );
+      resetTeacherEditor();
+      await loadAdminData();
+      onTeachersMutated?.();
+    } catch {
+      setTeacherFormError(
+        'Ошибка записи в Firestore. Проверьте права доступа к разделу преподавателей.'
+      );
+    } finally {
+      setTeacherSaving(false);
+    }
+  };
+
+  const handleDeleteTeacher = async (teacher: TeacherProfile) => {
+    if (!perms.canManageTeachers) return;
+    try {
+      await deleteTeacherProfile(teacher.id, teacher.published);
+      if (editingTeacherId === teacher.id) resetTeacherEditor();
+      await loadAdminData();
+      onTeachersMutated?.();
+    } catch {
+      setDataError('Не удалось удалить профиль преподавателя.');
+    }
+  };
+
+  const handleSeedStarterTeachers = async () => {
+    if (!user || !perms.canManageTeachers) return;
+    setTeacherSaving(true);
+    setTeacherFormError(null);
+    try {
+      for (const t of DEFAULT_TEACHERS) {
+        await saveTeacherProfile(user, {
+          fullName: t.fullName,
+          roleTitle: t.roleTitle,
+          directionId: t.directionId,
+          experienceYears: t.experienceYears,
+          teachingLanguage: t.teachingLanguage,
+          bio: t.bio,
+          photoUrl: t.photoUrl ?? '',
+          diplomaTitle: t.diplomaTitle ?? '',
+          diplomaUrl: t.diplomaUrl ?? '',
+          displayOrder: t.displayOrder,
+          published: true,
+        });
+      }
+      setTeacherFormSuccess('Добавлены 4 базовых профиля преподавателей.');
+      await loadAdminData();
+      onTeachersMutated?.();
+    } catch {
+      setTeacherFormError('Не удалось добавить стартовых преподавателей.');
+    } finally {
+      setTeacherSaving(false);
+    }
+  };
+
   const applyPreset = (preset: 'full' | 'news' | 'apps') => {
     if (preset === 'full') {
       setPermNews(true);
+      setPermTeachers(true);
       setPermApps(true);
       setPermAdmins(true);
     } else if (preset === 'news') {
       setPermNews(true);
+      setPermTeachers(true);
       setPermApps(false);
       setPermAdmins(false);
     } else {
       setPermNews(false);
+      setPermTeachers(false);
       setPermApps(true);
       setPermAdmins(false);
     }
@@ -375,6 +567,7 @@ export function AdminPanel({ language, onNewsMutated }: AdminPanelProps) {
     setRoleEmail(role.email);
     setRoleNote(role.note || '');
     setPermNews(role.canManageNews);
+    setPermTeachers(role.canManageTeachers);
     setPermApps(role.canManageApplications);
     setPermAdmins(role.canManageAdmins);
     setRoleError(null);
@@ -392,7 +585,7 @@ export function AdminPanel({ language, onNewsMutated }: AdminPanelProps) {
       setRoleError('Укажите корректный email аккаунта из Firebase Authentication.');
       return;
     }
-    if (!permNews && !permApps && !permAdmins) {
+    if (!permNews && !permTeachers && !permApps && !permAdmins) {
       setRoleError('Выберите хотя бы одно разрешение для администратора.');
       return;
     }
@@ -402,6 +595,7 @@ export function AdminPanel({ language, onNewsMutated }: AdminPanelProps) {
       await saveAdminRole(user, {
         email: normalized,
         canManageNews: permNews,
+        canManageTeachers: permTeachers,
         canManageApplications: permApps,
         canManageAdmins: permAdmins,
         note: roleNote,
@@ -443,6 +637,17 @@ export function AdminPanel({ language, onNewsMutated }: AdminPanelProps) {
         n.summary.toLowerCase().includes(q)
     );
   }, [newsList, searchQuery]);
+
+  const filteredTeachers = useMemo(() => {
+    const q = teacherSearchQuery.trim().toLowerCase();
+    if (!q) return teachersList;
+    return teachersList.filter(
+      (t) =>
+        t.fullName.toLowerCase().includes(q) ||
+        t.roleTitle.toLowerCase().includes(q) ||
+        (t.diplomaTitle ?? '').toLowerCase().includes(q)
+    );
+  }, [teachersList, teacherSearchQuery]);
 
   if (!authReady || permsLoading) {
     return (
@@ -666,6 +871,20 @@ export function AdminPanel({ language, onNewsMutated }: AdminPanelProps) {
               }`}
             >
               Новости ({newsList.length})
+            </button>
+          )}
+          {perms.canManageTeachers && (
+            <button
+              type="button"
+              onClick={() => setActiveTab('teachers')}
+              className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold ${
+                activeTab === 'teachers'
+                  ? 'bg-[#1D4ED8] text-white'
+                  : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+              }`}
+            >
+              <GraduationCap className="h-3.5 w-3.5" />
+              <span>Преподаватели ({teachersList.length})</span>
             </button>
           )}
           {perms.canManageApplications && (
@@ -921,6 +1140,307 @@ export function AdminPanel({ language, onNewsMutated }: AdminPanelProps) {
         </div>
       )}
 
+      {/* TAB: TEACHERS & DIPLOMAS */}
+      {activeTab === 'teachers' && perms.canManageTeachers && (
+        <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12">
+          <div className="lg:col-span-5">
+            <div className="rounded-xl border border-slate-200 bg-white p-6">
+              <div className="flex items-center justify-between">
+                <h2 className="font-display text-lg font-bold text-slate-950">
+                  {editingTeacherId ? 'Редактировать преподавателя' : 'Добавить преподавателя'}
+                </h2>
+                {editingTeacherId && (
+                  <button
+                    type="button"
+                    onClick={resetTeacherEditor}
+                    className="text-xs font-medium text-slate-500 hover:text-slate-900"
+                  >
+                    Отменить
+                  </button>
+                )}
+              </div>
+
+              <form onSubmit={handleSaveTeacher} className="mt-5 space-y-4">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700">
+                    ФИО преподавателя
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    maxLength={BLUEPRINT_LIMITS.teacherNameMax}
+                    value={teacherName}
+                    onChange={(e) => setTeacherName(e.target.value)}
+                    placeholder="Например: Тимур Рахимов"
+                    className="mt-1 min-h-[40px] w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#1D4ED8] focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700">
+                    Должность и профиль
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    maxLength={BLUEPRINT_LIMITS.teacherRoleMax}
+                    value={teacherRole}
+                    onChange={(e) => setTeacherRole(e.target.value)}
+                    placeholder="Преподаватель программирования · Senior Backend"
+                    className="mt-1 min-h-[40px] w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#1D4ED8] focus:outline-none"
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700">
+                      Направление
+                    </label>
+                    <select
+                      value={teacherDirectionId}
+                      onChange={(e) => setTeacherDirectionId(e.target.value)}
+                      className="mt-1 min-h-[40px] w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#1D4ED8] focus:outline-none"
+                    >
+                      {DIRECTIONS.map((dir) => (
+                        <option key={dir.id} value={dir.id}>
+                          {dir.title.ru}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700">
+                      Язык преподавания
+                    </label>
+                    <select
+                      value={teacherLanguage}
+                      onChange={(e) =>
+                        setTeacherLanguage(e.target.value as 'ru' | 'uz' | 'de' | 'ru-uz')
+                      }
+                      className="mt-1 min-h-[40px] w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#1D4ED8] focus:outline-none"
+                    >
+                      <option value="ru-uz">RU / UZ</option>
+                      <option value="ru">Русский (RU)</option>
+                      <option value="uz">O‘zbek (UZ)</option>
+                      <option value="de">Deutsch (DE)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700">Стаж (лет)</label>
+                    <input
+                      type="number"
+                      min={0}
+                      max={60}
+                      required
+                      value={teacherExperience}
+                      onChange={(e) => setTeacherExperience(e.target.value)}
+                      className="mt-1 min-h-[40px] w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#1D4ED8] focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700">Порядок</label>
+                    <input
+                      type="number"
+                      min={0}
+                      max={999}
+                      value={teacherDisplayOrder}
+                      onChange={(e) => setTeacherDisplayOrder(e.target.value)}
+                      className="mt-1 min-h-[40px] w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#1D4ED8] focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700">
+                    Краткая биография и достижения
+                  </label>
+                  <textarea
+                    rows={3}
+                    required
+                    maxLength={BLUEPRINT_LIMITS.teacherBioMax}
+                    value={teacherBio}
+                    onChange={(e) => setTeacherBio(e.target.value)}
+                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#1D4ED8] focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700">
+                    URL фото (https://, опционально)
+                  </label>
+                  <input
+                    type="url"
+                    maxLength={BLUEPRINT_LIMITS.newsImageUrlMax}
+                    value={teacherPhotoUrl}
+                    onChange={(e) => setTeacherPhotoUrl(e.target.value)}
+                    placeholder="https://..."
+                    className="mt-1 min-h-[40px] w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#1D4ED8] focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700">
+                    Подтверждённый диплом / сертификат
+                  </label>
+                  <input
+                    type="text"
+                    maxLength={BLUEPRINT_LIMITS.teacherDiplomaTitleMax}
+                    value={teacherDiplomaTitle}
+                    onChange={(e) => setTeacherDiplomaTitle(e.target.value)}
+                    placeholder="Например: ТУИТ, магистр ИТ · IELTS 7.5"
+                    className="mt-1 min-h-[40px] w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#1D4ED8] focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700">
+                    URL скана диплома (https://, опционально)
+                  </label>
+                  <input
+                    type="url"
+                    maxLength={BLUEPRINT_LIMITS.newsImageUrlMax}
+                    value={teacherDiplomaUrl}
+                    onChange={(e) => setTeacherDiplomaUrl(e.target.value)}
+                    placeholder="https://..."
+                    className="mt-1 min-h-[40px] w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#1D4ED8] focus:outline-none"
+                  />
+                </div>
+
+                <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-slate-800">
+                  <input
+                    type="checkbox"
+                    checked={teacherPublished}
+                    onChange={(e) => setTeacherPublished(e.target.checked)}
+                    className="h-4 w-4 rounded border-slate-300 text-[#1D4ED8]"
+                  />
+                  <span>Показывать на сайте сразу</span>
+                </label>
+
+                {teacherFormError && (
+                  <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-800">
+                    {teacherFormError}
+                  </div>
+                )}
+
+                {teacherFormSuccess && (
+                  <div className="flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-800">
+                    <CheckCircle2 className="h-4 w-4" />
+                    <span>{teacherFormSuccess}</span>
+                  </div>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={teacherSaving}
+                  className="inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-lg bg-[#1D4ED8] px-4 py-2 text-sm font-medium text-white hover:bg-[#1E40AF] disabled:opacity-60"
+                >
+                  <Plus className="h-4 w-4" />
+                  <span>
+                    {teacherSaving
+                      ? 'Сохранение...'
+                      : editingTeacherId
+                      ? 'Обновить профиль'
+                      : 'Добавить преподавателя'}
+                  </span>
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <div className="lg:col-span-7">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+              <div className="relative min-w-[220px] flex-1">
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <input
+                  type="text"
+                  value={teacherSearchQuery}
+                  onChange={(e) => setTeacherSearchQuery(e.target.value)}
+                  placeholder="Поиск по ФИО, специализации или диплому..."
+                  className="min-h-[40px] w-full rounded-lg border border-slate-300 bg-white pl-9 pr-3 text-sm focus:border-[#1D4ED8] focus:outline-none"
+                />
+              </div>
+
+              {teachersList.length === 0 && !dataLoading && (
+                <button
+                  type="button"
+                  disabled={teacherSaving}
+                  onClick={handleSeedStarterTeachers}
+                  className="min-h-[40px] rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-medium text-slate-800 hover:bg-slate-50"
+                >
+                  Добавить 4 стартовых преподавателей
+                </button>
+              )}
+            </div>
+
+            {dataLoading ? (
+              <div className="space-y-3">
+                {[1, 2, 3].map((i) => (
+                  <div key={i} className="h-24 animate-pulse rounded-xl bg-slate-100" />
+                ))}
+              </div>
+            ) : filteredTeachers.length === 0 ? (
+              <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
+                Профилей преподавателей в базе пока нет — на сайте отображаются 4 базовых профиля.
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {filteredTeachers.map((teacher) => (
+                  <div
+                    key={`${teacher.published ? 'pub' : 'draft'}_${teacher.id}`}
+                    className="flex flex-col justify-between gap-4 rounded-xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                        <span className="font-mono-num font-semibold text-[#1D4ED8]">
+                          #{teacher.displayOrder}
+                        </span>
+                        <span aria-hidden="true">·</span>
+                        <span>Стаж {teacher.experienceYears} лет</span>
+                        <span aria-hidden="true">·</span>
+                        <span className={teacher.published ? 'text-emerald-700' : 'text-amber-700'}>
+                          {teacher.published ? 'На сайте' : 'Черновик'}
+                        </span>
+                      </div>
+                      <h3 className="font-display mt-1 truncate text-base font-bold text-slate-950">
+                        {teacher.fullName}
+                      </h3>
+                      <p className="mt-0.5 line-clamp-1 text-xs text-slate-600">{teacher.roleTitle}</p>
+                      {teacher.diplomaTitle && (
+                        <p className="mt-1 line-clamp-1 text-[11px] font-medium text-slate-500">
+                          Диплом: {teacher.diplomaTitle}
+                        </p>
+                      )}
+                    </div>
+                    <div className="flex shrink-0 items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => startEditTeacher(teacher)}
+                        className="inline-flex h-9 items-center gap-1 rounded-lg border border-slate-200 px-3 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                      >
+                        <Edit3 className="h-3.5 w-3.5" />
+                        <span>Изменить</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void handleDeleteTeacher(teacher)}
+                        className="inline-flex h-9 items-center gap-1 rounded-lg border border-red-200 px-3 text-xs font-medium text-red-700 hover:bg-red-50"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                        <span>Удалить</span>
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
       {/* TAB 2: APPLICATIONS */}
       {activeTab === 'applications' && perms.canManageApplications && (
         <div className="mt-8">
@@ -1120,6 +1640,23 @@ export function AdminPanel({ language, onNewsMutated }: AdminPanelProps) {
                     <label className="flex cursor-pointer items-start gap-2.5 text-xs">
                       <input
                         type="checkbox"
+                        checked={permTeachers}
+                        onChange={(e) => setPermTeachers(e.target.checked)}
+                        className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#1D4ED8]"
+                      />
+                      <span>
+                        <strong className="block text-slate-900">
+                          Доступ к преподавателям и дипломам
+                        </strong>
+                        <span className="text-slate-500">
+                          Добавление, редактирование профилей и подтверждённых дипломов
+                        </span>
+                      </span>
+                    </label>
+
+                    <label className="flex cursor-pointer items-start gap-2.5 text-xs">
+                      <input
+                        type="checkbox"
                         checked={permApps}
                         onChange={(e) => setPermApps(e.target.checked)}
                         className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#1D4ED8]"
@@ -1268,12 +1805,17 @@ export function AdminPanel({ language, onNewsMutated }: AdminPanelProps) {
                       <div className="mt-2 flex flex-wrap gap-1.5 text-[11px] font-medium">
                         {role.canManageNews && (
                           <span className="rounded bg-blue-50 px-2 py-0.5 text-blue-800">
-                            Доступ к новостям
+                            Новости
+                          </span>
+                        )}
+                        {role.canManageTeachers && (
+                          <span className="rounded bg-indigo-50 px-2 py-0.5 text-indigo-800">
+                            Преподаватели
                           </span>
                         )}
                         {role.canManageApplications && (
                           <span className="rounded bg-emerald-50 px-2 py-0.5 text-emerald-800">
-                            Доступ к заявкам
+                            Заявки
                           </span>
                         )}
                         {role.canManageAdmins && (

@@ -41,6 +41,7 @@ import type {
   AdmissionApplication,
   NewsArticle,
   NewsCategory,
+  TeacherProfile,
 } from '@/src/types';
 
 export enum OperationType {
@@ -112,7 +113,6 @@ export function handleFirestoreError(
   throw new Error(JSON.stringify(errInfo));
 }
 
-// Startup connectivity probe required by error-handling guidelines
 let connectionChecked = false;
 export async function testConnection(): Promise<void> {
   if (connectionChecked) return;
@@ -153,6 +153,48 @@ function mapNewsDoc(id: string, data: Record<string, unknown>, publishedFallback
   };
 }
 
+function mapTeacherDoc(
+  id: string,
+  data: Record<string, unknown>,
+  publishedFallback: boolean
+): TeacherProfile {
+  const lang = data.teachingLanguage;
+  const teachingLanguage =
+    lang === 'ru' || lang === 'uz' || lang === 'de' || lang === 'ru-uz' ? lang : 'ru-uz';
+  return {
+    id,
+    fullName: typeof data.fullName === 'string' ? data.fullName : '',
+    roleTitle: typeof data.roleTitle === 'string' ? data.roleTitle : '',
+    directionId: typeof data.directionId === 'string' ? data.directionId : 'programming',
+    experienceYears:
+      typeof data.experienceYears === 'number' && Number.isFinite(data.experienceYears)
+        ? Math.max(0, Math.round(data.experienceYears))
+        : 5,
+    teachingLanguage,
+    bio: typeof data.bio === 'string' ? data.bio : '',
+    photoUrl: typeof data.photoUrl === 'string' ? data.photoUrl : '',
+    diplomaTitle: typeof data.diplomaTitle === 'string' ? data.diplomaTitle : '',
+    diplomaUrl: typeof data.diplomaUrl === 'string' ? data.diplomaUrl : '',
+    displayOrder:
+      typeof data.displayOrder === 'number' && Number.isFinite(data.displayOrder)
+        ? Math.max(0, Math.round(data.displayOrder))
+        : 10,
+    published: typeof data.published === 'boolean' ? data.published : publishedFallback,
+    authorUid: typeof data.authorUid === 'string' ? data.authorUid : '',
+    authorEmail: typeof data.authorEmail === 'string' ? data.authorEmail : '',
+    createdAtMs: toMillis(data.createdAt),
+    updatedAtMs: toMillis(data.updatedAt),
+  };
+}
+
+function generateSafeDocId(prefix: string): string {
+  const rand =
+    typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+      ? crypto.randomUUID().replace(/-/g, '').slice(0, 14)
+      : Math.random().toString(36).slice(2, 12);
+  return `${prefix}_${Date.now()}_${rand}`;
+}
+
 export async function fetchPublishedNews(maxCount: 15 | 50): Promise<NewsArticle[]> {
   const safeLimit = Math.min(Math.max(1, maxCount), 50);
   const path = 'news';
@@ -165,6 +207,18 @@ export async function fetchPublishedNews(maxCount: 15 | 50): Promise<NewsArticle
   }
 }
 
+export async function fetchPublishedNewsById(newsId: string): Promise<NewsArticle | null> {
+  if (!newsId || !/^[a-zA-Z0-9_-]{1,128}$/.test(newsId)) return null;
+  const path = `news/${newsId}`;
+  try {
+    const snap = await getDoc(doc(db, 'news', newsId));
+    if (!snap.exists()) return null;
+    return mapNewsDoc(snap.id, snap.data(), true);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.GET, path);
+  }
+}
+
 export async function fetchAdminDrafts(): Promise<NewsArticle[]> {
   const path = 'news_drafts';
   try {
@@ -174,14 +228,6 @@ export async function fetchAdminDrafts(): Promise<NewsArticle[]> {
   } catch (error) {
     handleFirestoreError(error, OperationType.LIST, path);
   }
-}
-
-function generateSafeDocId(prefix: string): string {
-  const rand =
-    typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
-      ? crypto.randomUUID().replace(/-/g, '').slice(0, 14)
-      : Math.random().toString(36).slice(2, 12);
-  return `${prefix}_${Date.now()}_${rand}`;
 }
 
 export async function saveNewsArticle(
@@ -203,9 +249,10 @@ export async function saveNewsArticle(
 
   const targetCollection = payload.published ? 'news' : 'news_drafts';
   const prevCollection = payload.wasPublished ? 'news' : 'news_drafts';
-  const docId = payload.id && /^[a-zA-Z0-9_-]{1,128}$/.test(payload.id)
-    ? payload.id
-    : generateSafeDocId('news');
+  const docId =
+    payload.id && /^[a-zA-Z0-9_-]{1,128}$/.test(payload.id)
+      ? payload.id
+      : generateSafeDocId('news');
 
   const cleanTitle = sanitizeSingleLine(payload.title, BLUEPRINT_LIMITS.newsTitleMax);
   const cleanSummary = sanitizePlainText(payload.summary, BLUEPRINT_LIMITS.newsSummaryMax);
@@ -260,6 +307,119 @@ export async function deleteNewsArticle(id: string, isPublished: boolean): Promi
     handleFirestoreError(error, OperationType.DELETE, `${colName}/${id}`);
   }
 }
+
+// ============================================================
+// Teachers & Verified Diplomas CRUD
+// ============================================================
+
+export async function fetchPublishedTeachers(maxCount = 50): Promise<TeacherProfile[]> {
+  const safeLimit = Math.min(Math.max(1, maxCount), 50);
+  const path = 'teachers';
+  try {
+    const q = query(collection(db, path), orderBy('displayOrder', 'asc'), limit(safeLimit));
+    const snapshot = await getDocs(q);
+    return snapshot.docs.map((d) => mapTeacherDoc(d.id, d.data(), true));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, path);
+  }
+}
+
+export async function fetchTeacherDrafts(): Promise<TeacherProfile[]> {
+  const path = 'teacher_drafts';
+  try {
+    const q = query(collection(db, path), orderBy('displayOrder', 'asc'), limit(50));
+    const snapshot = await getDocs(q);
+    return snapshot.docs.map((d) => mapTeacherDoc(d.id, d.data(), false));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, path);
+  }
+}
+
+export async function saveTeacherProfile(
+  user: User,
+  payload: {
+    id?: string;
+    wasPublished?: boolean;
+    fullName: string;
+    roleTitle: string;
+    directionId: string;
+    experienceYears: number;
+    teachingLanguage: 'ru' | 'uz' | 'de' | 'ru-uz';
+    bio: string;
+    photoUrl: string;
+    diplomaTitle: string;
+    diplomaUrl: string;
+    displayOrder: number;
+    published: boolean;
+  }
+): Promise<string> {
+  if (!user.emailVerified || !user.email) {
+    throw new Error('Доступ запрещён: требуется подтверждённый email администратора.');
+  }
+
+  const targetCollection = payload.published ? 'teachers' : 'teacher_drafts';
+  const prevCollection = payload.wasPublished ? 'teachers' : 'teacher_drafts';
+  const docId =
+    payload.id && /^[a-zA-Z0-9_-]{1,128}$/.test(payload.id)
+      ? payload.id
+      : generateSafeDocId('teacher');
+
+  const cleanPayload = {
+    fullName: sanitizeSingleLine(payload.fullName, BLUEPRINT_LIMITS.teacherNameMax),
+    roleTitle: sanitizeSingleLine(payload.roleTitle, BLUEPRINT_LIMITS.teacherRoleMax),
+    directionId: sanitizeSingleLine(payload.directionId, 60),
+    experienceYears: Math.min(60, Math.max(0, Math.round(Number(payload.experienceYears) || 0))),
+    teachingLanguage: payload.teachingLanguage,
+    bio: sanitizePlainText(payload.bio, BLUEPRINT_LIMITS.teacherBioMax),
+    photoUrl: payload.photoUrl.trim().slice(0, BLUEPRINT_LIMITS.newsImageUrlMax),
+    diplomaTitle: sanitizeSingleLine(payload.diplomaTitle, BLUEPRINT_LIMITS.teacherDiplomaTitleMax),
+    diplomaUrl: payload.diplomaUrl.trim().slice(0, BLUEPRINT_LIMITS.newsImageUrlMax),
+    displayOrder: Math.min(999, Math.max(0, Math.round(Number(payload.displayOrder) || 1))),
+    published: payload.published,
+  };
+
+  const isUpdateInSameCollection = Boolean(payload.id) && targetCollection === prevCollection;
+
+  try {
+    if (isUpdateInSameCollection) {
+      await updateDoc(doc(db, targetCollection, docId), {
+        ...cleanPayload,
+        updatedAt: serverTimestamp(),
+      });
+    } else {
+      await setDoc(doc(db, targetCollection, docId), {
+        ...cleanPayload,
+        authorUid: user.uid,
+        authorEmail: user.email!,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+      if (payload.id && prevCollection !== targetCollection) {
+        await deleteDoc(doc(db, prevCollection, docId));
+      }
+    }
+    return docId;
+  } catch (error) {
+    handleFirestoreError(
+      error,
+      isUpdateInSameCollection ? OperationType.UPDATE : OperationType.CREATE,
+      `${targetCollection}/${docId}`
+    );
+  }
+}
+
+export async function deleteTeacherProfile(id: string, isPublished: boolean): Promise<void> {
+  const colName = isPublished ? 'teachers' : 'teacher_drafts';
+  try {
+    await deleteDoc(doc(db, colName, id));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, `${colName}/${id}`);
+  }
+}
+
+// ============================================================
+// Applications
+// ============================================================
 
 export async function submitAdmissionApplication(payload: {
   fullName: string;
@@ -331,6 +491,10 @@ export async function deleteApplication(id: string): Promise<void> {
   }
 }
 
+// ============================================================
+// Auth & RBAC
+// ============================================================
+
 export async function signInAdminWithEmail(email: string, password: string): Promise<User> {
   const cred = await signInWithEmailAndPassword(auth, email.trim(), password);
   return cred.user;
@@ -349,15 +513,12 @@ export async function signOutAdmin(): Promise<void> {
   await signOut(auth);
 }
 
-// ============================================================
-// Granular RBAC & Access Request Management
-// ============================================================
-
 export async function fetchMyAdminPermissions(user: User): Promise<AdminPermissions> {
   if (!user.email || !user.emailVerified) {
     return {
       isRoot: false,
       canManageNews: false,
+      canManageTeachers: false,
       canManageApplications: false,
       canManageAdmins: false,
     };
@@ -368,6 +529,7 @@ export async function fetchMyAdminPermissions(user: User): Promise<AdminPermissi
     return {
       isRoot: true,
       canManageNews: true,
+      canManageTeachers: true,
       canManageApplications: true,
       canManageAdmins: true,
     };
@@ -380,14 +542,18 @@ export async function fetchMyAdminPermissions(user: User): Promise<AdminPermissi
       return {
         isRoot: false,
         canManageNews: false,
+        canManageTeachers: false,
         canManageApplications: false,
         canManageAdmins: false,
       };
     }
     const data = snap.data();
+    const canManageNews = Boolean(data.canManageNews);
     return {
       isRoot: false,
-      canManageNews: Boolean(data.canManageNews),
+      canManageNews,
+      canManageTeachers:
+        typeof data.canManageTeachers === 'boolean' ? data.canManageTeachers : canManageNews,
       canManageApplications: Boolean(data.canManageApplications),
       canManageAdmins: Boolean(data.canManageAdmins),
     };
@@ -403,9 +569,12 @@ export async function fetchAdminRoles(): Promise<AdminRoleRecord[]> {
     const snap = await getDocs(q);
     return snap.docs.map((d) => {
       const data = d.data();
+      const canManageNews = Boolean(data.canManageNews);
       return {
         email: typeof data.email === 'string' ? data.email : d.id,
-        canManageNews: Boolean(data.canManageNews),
+        canManageNews,
+        canManageTeachers:
+          typeof data.canManageTeachers === 'boolean' ? data.canManageTeachers : canManageNews,
         canManageApplications: Boolean(data.canManageApplications),
         canManageAdmins: Boolean(data.canManageAdmins),
         note: typeof data.note === 'string' ? data.note : '',
@@ -425,6 +594,7 @@ export async function saveAdminRole(
   payload: {
     email: string;
     canManageNews: boolean;
+    canManageTeachers: boolean;
     canManageApplications: boolean;
     canManageAdmins: boolean;
     note?: string;
@@ -450,6 +620,7 @@ export async function saveAdminRole(
     if (existingSnap.exists()) {
       await updateDoc(roleRef, {
         canManageNews: Boolean(payload.canManageNews),
+        canManageTeachers: Boolean(payload.canManageTeachers),
         canManageApplications: Boolean(payload.canManageApplications),
         canManageAdmins: Boolean(payload.canManageAdmins),
         note: cleanNote,
@@ -459,6 +630,7 @@ export async function saveAdminRole(
       await setDoc(roleRef, {
         email: targetEmail,
         canManageNews: Boolean(payload.canManageNews),
+        canManageTeachers: Boolean(payload.canManageTeachers),
         canManageApplications: Boolean(payload.canManageApplications),
         canManageAdmins: Boolean(payload.canManageAdmins),
         note: cleanNote,

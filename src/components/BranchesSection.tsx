@@ -1,14 +1,20 @@
 import { useState } from 'react';
-import { Check, Clock, Copy, ExternalLink, Mail, MapPin, Phone } from 'lucide-react';
+import { Check, Clock, Copy, ExternalLink, FileCheck2, Mail, MapPin, Phone } from 'lucide-react';
 import { BRANCHES, BRAND_INFO, UI_COPY } from '@/src/data/topexData';
 import { SocialIcon } from '@/src/components/SocialIcons';
 import type { Branch, Language } from '@/src/types';
 
 interface BranchesSectionProps {
   language: Language;
+  fullPage?: boolean;
+  onOpenLicenses?: () => void;
 }
 
-export function BranchesSection({ language }: BranchesSectionProps) {
+export function BranchesSection({
+  language,
+  fullPage = false,
+  onOpenLicenses,
+}: BranchesSectionProps) {
   const [selectedId, setSelectedId] = useState<Branch['id']>('chilonzor');
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const copy = UI_COPY[language].branches;
@@ -32,15 +38,37 @@ export function BranchesSection({ language }: BranchesSectionProps) {
   const osmEmbedUrl = `https://www.openstreetmap.org/export/embed.html?bbox=${activeBranch.lng - delta}%2C${activeBranch.lat - delta}%2C${activeBranch.lng + delta}%2C${activeBranch.lat + delta}&layer=mapnik&marker=${activeBranch.lat}%2C${activeBranch.lng}`;
 
   return (
-    <section id="branches" className="border-b border-slate-200 bg-[#F7F8FA] py-16 lg:py-20">
+    <section
+      id="branches"
+      className={`border-b border-slate-200 bg-[#F7F8FA] ${fullPage ? 'py-12 lg:py-16' : 'py-16 lg:py-20'}`}
+    >
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div>
-          <h2 className="font-display text-balance text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">
-            {copy.title}
-          </h2>
-          <p className="mt-2 max-w-2xl text-sm text-slate-600 sm:text-base">
-            {copy.subtitle}
-          </p>
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div>
+            {fullPage ? (
+              <h1 className="font-display text-balance text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">
+                {copy.title}
+              </h1>
+            ) : (
+              <h2 className="font-display text-balance text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">
+                {copy.title}
+              </h2>
+            )}
+            <p className="mt-2 max-w-2xl text-sm text-slate-600 sm:text-base">
+              {copy.subtitle}
+            </p>
+          </div>
+
+          {onOpenLicenses && (
+            <button
+              type="button"
+              onClick={onOpenLicenses}
+              className="inline-flex min-h-[42px] shrink-0 items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-medium text-slate-900 hover:border-[#1D4ED8] hover:text-[#1D4ED8]"
+            >
+              <FileCheck2 className="h-4 w-4 text-[#1D4ED8]" aria-hidden="true" />
+              <span>{UI_COPY[language].advantages.licenseBtn}</span>
+            </button>
+          )}
         </div>
 
         {/* Branch Selector Tabs */}
@@ -86,11 +114,11 @@ export function BranchesSection({ language }: BranchesSectionProps) {
                   <>
                     <span aria-hidden="true">·</span>
                     <span className="font-medium text-[#1D4ED8]">
-                      {language === 'ru'
-                        ? 'Головной филиал'
-                        : language === 'uz'
+                      {language === 'uz'
                         ? 'Bosh filial'
-                        : 'Main Campus'}
+                        : language === 'de'
+                        ? 'Hauptcampus'
+                        : 'Головной филиал'}
                     </span>
                   </>
                 )}
@@ -98,11 +126,11 @@ export function BranchesSection({ language }: BranchesSectionProps) {
                   <>
                     <span aria-hidden="true">·</span>
                     <span className="font-medium text-amber-700">
-                      {language === 'ru'
-                        ? 'Приоритетная программа'
-                        : language === 'uz'
+                      {language === 'uz'
                         ? 'Ustuvor dastur'
-                        : 'Priority Track'}
+                        : language === 'de'
+                        ? 'Prioritätsprogramm'
+                        : 'Приоритетная программа'}
                     </span>
                   </>
                 )}
@@ -189,11 +217,11 @@ export function BranchesSection({ language }: BranchesSectionProps) {
           <div className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-6 sm:p-8 lg:col-span-5">
             <div>
               <h3 className="font-display text-lg font-bold text-slate-950">
-                {language === 'ru'
-                  ? 'Приёмная комиссия'
-                  : language === 'uz'
+                {language === 'uz'
                   ? 'Qabul komissiyasi'
-                  : 'Admissions Office'}
+                  : language === 'de'
+                  ? 'Studienberatung & Zulassung'
+                  : 'Приёмная комиссия'}
               </h3>
               <div className="mt-5 space-y-3">
                 {BRAND_INFO.phones.map((phone) => (
@@ -216,14 +244,13 @@ export function BranchesSection({ language }: BranchesSectionProps) {
                 </a>
               </div>
 
-              {/* All 4 Tashkent locations quick list */}
               <div className="mt-6 border-t border-slate-100 pt-5">
                 <p className="text-xs font-medium text-slate-500">
-                  {language === 'ru'
-                    ? 'Все 4 кампуса на карте'
-                    : language === 'uz'
+                  {language === 'uz'
                     ? 'Xaritadagi barcha 4 ta kampus'
-                    : 'All 4 Campus Locations'}
+                    : language === 'de'
+                    ? 'Alle 4 Standorte im Überblick'
+                    : 'Все 4 кампуса на карте'}
                 </p>
                 <ul className="mt-3 space-y-2 text-xs text-slate-700">
                   {BRANCHES.map((b) => (
@@ -250,11 +277,11 @@ export function BranchesSection({ language }: BranchesSectionProps) {
 
             <div className="mt-6 border-t border-slate-100 pt-5">
               <p className="text-xs font-medium text-slate-500">
-                {language === 'ru'
-                  ? 'Официальные каналы'
-                  : language === 'uz'
+                {language === 'uz'
                   ? 'Rasmiy sahifalar'
-                  : 'Official Channels'}
+                  : language === 'de'
+                  ? 'Offizielle Kanäle'
+                  : 'Официальные каналы'}
               </p>
               <div className="mt-3 grid grid-cols-2 gap-2.5">
                 {BRAND_INFO.socials.map((soc) => (

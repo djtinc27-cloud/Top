@@ -28,11 +28,11 @@ export function AdmissionsSection({ language }: AdmissionsSectionProps) {
           <div className="overflow-hidden rounded-xl border border-slate-200 bg-[#F7F8FA] lg:col-span-5">
             <div className="border-b border-slate-200 bg-white px-6 py-5">
               <p className="text-xs font-medium text-slate-500">
-                {language === 'ru'
-                  ? 'Стоимость в узбекских сумах (UZS)'
-                  : language === 'uz'
+                {language === 'uz'
                   ? 'O‘zbek so‘midagi narxlar (UZS)'
-                  : 'Tuition & Housing in Uzbek Som (UZS)'}
+                  : language === 'de'
+                  ? 'Gebühren in Usbekischen Som (UZS)'
+                  : 'Стоимость в узбекских сумах (UZS)'}
               </p>
               <h3 className="font-display mt-1 text-lg font-bold text-slate-950">
                 {copy.tuitionTitle}
@@ -42,7 +42,7 @@ export function AdmissionsSection({ language }: AdmissionsSectionProps) {
             <div className="divide-y divide-slate-200 px-6">
               <div className="flex items-baseline justify-between py-4">
                 <span className="text-sm text-slate-600">
-                  {language === 'ru' ? 'Ежемесячно' : language === 'uz' ? 'Oyiga' : 'Monthly'}
+                  {language === 'uz' ? 'Oyiga' : language === 'de' ? 'Monatlich' : 'Ежемесячно'}
                 </span>
                 <span className="font-mono-num text-base font-bold text-slate-950">
                   {copy.tuitionMonth}
@@ -50,7 +50,7 @@ export function AdmissionsSection({ language }: AdmissionsSectionProps) {
               </div>
               <div className="flex items-baseline justify-between py-4">
                 <span className="text-sm text-slate-600">
-                  {language === 'ru' ? 'За учебный год' : language === 'uz' ? 'Bir o‘quv yili' : 'Per academic year'}
+                  {language === 'uz' ? 'Bir o‘quv yili' : language === 'de' ? 'Pro Studienjahr' : 'За учебный год'}
                 </span>
                 <span className="font-mono-num text-base font-bold text-[#1D4ED8]">
                   {copy.tuitionYear}
@@ -58,7 +58,7 @@ export function AdmissionsSection({ language }: AdmissionsSectionProps) {
               </div>
               <div className="flex items-baseline justify-between py-4">
                 <span className="text-sm text-slate-600">
-                  {copy.dormTitle} ({language === 'ru' ? 'в мес' : language === 'uz' ? 'oyiga' : 'mo'})
+                  {copy.dormTitle} ({language === 'uz' ? 'oyiga' : language === 'de' ? 'Monat' : 'в мес'})
                 </span>
                 <span className="font-mono-num text-sm font-semibold text-slate-900">
                   {copy.dormMonth}
@@ -66,7 +66,7 @@ export function AdmissionsSection({ language }: AdmissionsSectionProps) {
               </div>
               <div className="flex items-baseline justify-between py-4">
                 <span className="text-sm text-slate-600">
-                  {copy.dormTitle} ({language === 'ru' ? 'в год' : language === 'uz' ? 'yiliga' : 'yr'})
+                  {copy.dormTitle} ({language === 'uz' ? 'yiliga' : language === 'de' ? 'Jahr' : 'в год'})
                 </span>
                 <span className="font-mono-num text-sm font-semibold text-slate-900">
                   {copy.dormYear}
@@ -91,11 +91,11 @@ export function AdmissionsSection({ language }: AdmissionsSectionProps) {
               >
                 <div>
                   <span className="font-mono-num text-xs font-semibold text-[#1D4ED8]">
-                    {language === 'ru'
-                      ? `Этап ${item.step}`
-                      : language === 'uz'
+                    {language === 'uz'
                       ? `${item.step}-bosqich`
-                      : `Step ${item.step}`}
+                      : language === 'de'
+                      ? `Schritt ${item.step}`
+                      : `Этап ${item.step}`}
                   </span>
                   <h3 className="font-display mt-2 text-base font-bold text-slate-950">
                     {item.title[language]}

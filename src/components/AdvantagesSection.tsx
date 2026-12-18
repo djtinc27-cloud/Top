@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { FileCheck2, ArrowUpRight } from 'lucide-react';
 import { CAMPUS_IMAGES, UI_COPY } from '@/src/data/topexData';
+import { buildHref, navigateToRoute } from '@/src/utils/router';
 import type { Language } from '@/src/types';
 
 interface AdvantagesSectionProps {
@@ -60,15 +61,19 @@ export function AdvantagesSection({ language, onOpenLicenses }: AdvantagesSectio
                 <span>vhs</span>
               </div>
               <a
-                href="#apply"
+                href={buildHref('/german-texnikum', language)}
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigateToRoute('/german-texnikum', language);
+                }}
                 className="inline-flex min-h-[42px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-amber-500 px-4 py-2 text-xs font-semibold text-slate-950 transition-colors hover:bg-amber-400"
               >
                 <span>
-                  {language === 'ru'
-                    ? 'Поступить на Юнусабад'
-                    : language === 'uz'
+                  {language === 'uz'
                     ? 'Yunusobodga topshirish'
-                    : 'Apply to Yunusabad'}
+                    : language === 'de'
+                    ? 'Zum Deutschen Technikum'
+                    : 'Подробнее о треке'}
                 </span>
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
               </a>

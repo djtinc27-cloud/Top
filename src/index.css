@@ -39,6 +39,21 @@
   }
 }
 
+@keyframes page-enter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.page-enter {
+  animation: page-enter 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 .marquee-track {
   display: flex;
   width: max-content;
@@ -54,6 +69,9 @@
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+  .page-enter {
+    animation: none;
   }
   .marquee-track {
     animation: none;

@@ -174,7 +174,7 @@ async function startServer() {
       return;
     }
 
-    const lang = body?.language === 'uz' || body?.language === 'en' ? body.language : 'ru';
+    const lang = body?.language === 'uz' || body?.language === 'de' ? body.language : 'ru';
     const rawHistory = Array.isArray(body?.history) ? body.history.slice(-6) : [];
     const safeHistory: ChatHistoryEntry[] = rawHistory
       .filter(
@@ -198,7 +198,7 @@ async function startServer() {
     const messages = [
       {
         role: 'system' as const,
-        content: `${SYSTEM_PROMPT}\nЯзык ответа: ${lang === 'uz' ? 'узбекский' : lang === 'en' ? 'английский' : 'русский'}.`,
+        content: `${SYSTEM_PROMPT}\nЯзык ответа: ${lang === 'uz' ? 'узбекский (латиница)' : lang === 'de' ? 'немецкий' : 'русский'}.`,
       },
       ...safeHistory,
       { role: 'user' as const, content: prompt },

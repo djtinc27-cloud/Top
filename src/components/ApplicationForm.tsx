@@ -17,17 +17,24 @@ import type { Branch, Language } from '@/src/types';
 interface ApplicationFormProps {
   language: Language;
   preselectedDirectionId?: string;
+  preselectedBranchId?: Branch['id'];
+  fullPage?: boolean;
 }
 
 function formatWaitTime(seconds: number, language: Language): string {
   const mins = Math.floor(seconds / 60);
   const secs = seconds % 60;
-  if (language === 'ru') return `${mins} мин ${secs} сек.`;
   if (language === 'uz') return `${mins} daq ${secs} son.`;
-  return `${mins}m ${secs}s`;
+  if (language === 'de') return `${mins} Min. ${secs} Sek.`;
+  return `${mins} мин ${secs} сек.`;
 }
 
-export function ApplicationForm({ language, preselectedDirectionId }: ApplicationFormProps) {
+export function ApplicationForm({
+  language,
+  preselectedDirectionId,
+  preselectedBranchId,
+  fullPage = false,
+}: ApplicationFormProps) {
   const copy = UI_COPY[language].form;
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('+998');
@@ -35,7 +42,7 @@ export function ApplicationForm({ language, preselectedDirectionId }: Applicatio
   const [studyLanguage, setStudyLanguage] = useState<'ru' | 'uz'>(
     language === 'uz' ? 'uz' : 'ru'
   );
-  const [branchId, setBranchId] = useState<Branch['id']>('chilonzor');
+  const [branchId, setBranchId] = useState<Branch['id']>(preselectedBranchId || 'chilonzor');
   const [consent, setConsent] = useState(true);
   const [honeypot, setHoneypot] = useState('');
 
@@ -48,6 +55,12 @@ export function ApplicationForm({ language, preselectedDirectionId }: Applicatio
       setDirectionId(preselectedDirectionId);
     }
   }, [preselectedDirectionId]);
+
+  useEffect(() => {
+    if (preselectedBranchId) {
+      setBranchId(preselectedBranchId);
+    }
+  }, [preselectedBranchId]);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -67,11 +80,11 @@ export function ApplicationForm({ language, preselectedDirectionId }: Applicatio
     const cleanName = sanitizeSingleLine(fullName, BLUEPRINT_LIMITS.appNameMax);
     if (cleanName.length < BLUEPRINT_LIMITS.appNameMin) {
       setErrorMsg(
-        language === 'ru'
-          ? 'Укажите корректное имя (минимум 2 символа).'
-          : language === 'uz'
+        language === 'uz'
           ? 'To‘g‘ri ism-familiya kiriting (kamida 2 ta belgi).'
-          : 'Please enter a valid name (at least 2 characters).'
+          : language === 'de'
+          ? 'Bitte geben Sie einen gültigen Namen ein (mind. 2 Zeichen).'
+          : 'Укажите корректное имя (минимум 2 символа).'
       );
       return;
     }
@@ -79,22 +92,22 @@ export function ApplicationForm({ language, preselectedDirectionId }: Applicatio
     const normalizedPhone = normalizeUzPhone(phone);
     if (!isValidUzPhone(normalizedPhone)) {
       setErrorMsg(
-        language === 'ru'
-          ? 'Введите номер в формате +998901234567 (9 цифр после +998).'
-          : language === 'uz'
+        language === 'uz'
           ? 'Telefon raqamini +998901234567 formatida kiriting.'
-          : 'Enter a valid phone number in +998901234567 format.'
+          : language === 'de'
+          ? 'Bitte geben Sie eine gültige Telefonnummer im Format +998901234567 ein.'
+          : 'Введите номер в формате +998901234567 (9 цифр после +998).'
       );
       return;
     }
 
     if (!consent) {
       setErrorMsg(
-        language === 'ru'
-          ? 'Подтвердите согласие на обработку данных.'
-          : language === 'uz'
+        language === 'uz'
           ? 'Shaxsiy ma’lumotlarni qayta ishlashga rozilik bering.'
-          : 'Please accept personal data processing consent.'
+          : language === 'de'
+          ? 'Bitte stimmen Sie der Datenverarbeitung zu.'
+          : 'Подтвердите согласие на обработку данных.'
       );
       return;
     }
@@ -104,7 +117,6 @@ export function ApplicationForm({ language, preselectedDirectionId }: Applicatio
       const selectedDir = DIRECTIONS.find((d) => d.id === directionId);
       const selectedBranch = BRANCHES.find((b) => b.id === branchId);
 
-      // Server-side 5-minute rate limit + Telegram @TopExTexnikum_bot delivery (Express or Cloudflare Worker)
       let rateLimitedWaitSeconds: number | null = null;
       const applyEndpoint = resolveApiEndpoint('/api/apply');
       try {
@@ -152,11 +164,11 @@ export function ApplicationForm({ language, preselectedDirectionId }: Applicatio
       setPhone('+998');
     } catch {
       setErrorMsg(
-        language === 'ru'
-          ? `Не удалось отправить заявку. Позвоните: ${BRAND_INFO.phones[0]}`
-          : language === 'uz'
+        language === 'uz'
           ? `Arizani yuborib bo‘lmadi. Qo‘ng‘iroq qiling: ${BRAND_INFO.phones[0]}`
-          : `Submission failed. Please call admissions: ${BRAND_INFO.phones[0]}`
+          : language === 'de'
+          ? `Senden fehlgeschlagen. Bitte rufen Sie an: ${BRAND_INFO.phones[0]}`
+          : `Не удалось отправить заявку. Позвоните: ${BRAND_INFO.phones[0]}`
       );
     } finally {
       setSubmitting(false);
@@ -164,13 +176,22 @@ export function ApplicationForm({ language, preselectedDirectionId }: Applicatio
   };
 
   return (
-    <section id="apply" className="border-b border-slate-200 bg-[#F7F8FA] py-16 lg:py-20">
+    <section
+      id="apply"
+      className={`border-b border-slate-200 bg-[#F7F8FA] ${fullPage ? 'py-12 lg:py-16' : 'py-16 lg:py-20'}`}
+    >
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
           <div className="lg:col-span-5">
-            <h2 className="font-display text-balance text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">
-              {copy.title}
-            </h2>
+            {fullPage ? (
+              <h1 className="font-display text-balance text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">
+                {copy.title}
+              </h1>
+            ) : (
+              <h2 className="font-display text-balance text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">
+                {copy.title}
+              </h2>
+            )}
             <p className="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base">
               {copy.subtitle}
             </p>
@@ -178,46 +199,53 @@ export function ApplicationForm({ language, preselectedDirectionId }: Applicatio
             <dl className="mt-8 space-y-4 border-t border-slate-200 pt-6 text-sm">
               <div>
                 <dt className="text-xs font-medium text-slate-500">
-                  {language === 'ru'
-                    ? 'Вступительный экзамен'
-                    : language === 'uz'
+                  {language === 'uz'
                     ? 'Kirish imtihoni'
-                    : 'Entrance Exam'}
+                    : language === 'de'
+                    ? 'Aufnahmeprüfung'
+                    : 'Вступительный экзамен'}
                 </dt>
                 <dd className="mt-1 font-medium text-slate-900">
-                  {language === 'ru'
-                    ? 'Математика и родной язык (письменно, на узб или рус)'
-                    : language === 'uz'
+                  {language === 'uz'
                     ? 'Matematika va ona tili (yozma, o‘zbek yoki rus tilida)'
-                    : 'Math and Native Language (written, Uzbek or Russian)'}
+                    : language === 'de'
+                    ? 'Mathematik und Muttersprache (schriftlich, Usbekisch/Russisch)'
+                    : 'Математика и родной язык (письменно, на узб или рус)'}
                 </dd>
               </div>
               <div>
                 <dt className="text-xs font-medium text-slate-500">
-                  {language === 'ru'
-                    ? 'Срок объявления результатов'
-                    : language === 'uz'
+                  {language === 'uz'
                     ? 'Natijalar muddati'
-                    : 'Results Turnaround'}
+                    : language === 'de'
+                    ? 'Ergebnisrückmeldung'
+                    : 'Срок объявления результатов'}
                 </dt>
                 <dd className="mt-1 font-medium text-slate-900">
-                  {language === 'ru'
-                    ? 'В течение 3 рабочих дней'
-                    : language === 'uz'
+                  {language === 'uz'
                     ? '3 ish kuni ichida'
-                    : 'Within 3 business days'}
+                    : language === 'de'
+                    ? 'Innerhalb von 3 Werktagen'
+                    : 'В течение 3 рабочих дней'}
                 </dd>
               </div>
               <div>
                 <dt className="text-xs font-medium text-slate-500">
-                  {language === 'ru'
-                    ? 'Телефоны приёмной комиссии'
-                    : language === 'uz'
+                  {language === 'uz'
                     ? 'Qabul komissiyasi telefonlari'
-                    : 'Admissions Phones'}
+                    : language === 'de'
+                    ? 'Telefonnummern der Zulassungsstelle'
+                    : 'Телефоны приёмной комиссии'}
                 </dt>
                 <dd className="font-mono-num mt-1 font-semibold text-slate-900">
-                  {BRAND_INFO.phones.join(' · ')}
+                  {BRAND_INFO.phones.map((p, idx) => (
+                    <span key={p}>
+                      <a href={`tel:${p.replace(/\s+/g, '')}`} className="hover:text-[#1D4ED8]">
+                        {p}
+                      </a>
+                      {idx === 0 && <span className="mx-2 text-slate-400">·</span>}
+                    </span>
+                  ))}
                 </dd>
               </div>
             </dl>

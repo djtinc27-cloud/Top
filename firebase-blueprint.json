@@ -73,6 +73,107 @@
         "updatedAt"
       ]
     },
+    "TeacherProfile": {
+      "title": "TeacherProfile",
+      "description": "Faculty profile and verified diploma/certificate metadata displayed on /teachers.",
+      "type": "object",
+      "properties": {
+        "fullName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Full name of the instructor."
+        },
+        "roleTitle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Academic title or specialization role."
+        },
+        "directionId": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60,
+          "description": "Primary Topex direction identifier or track."
+        },
+        "experienceYears": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 60,
+          "description": "Years of industry and teaching experience."
+        },
+        "teachingLanguage": {
+          "type": "string",
+          "enum": ["ru", "uz", "de", "ru-uz"],
+          "description": "Languages taught by the instructor."
+        },
+        "bio": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 800,
+          "description": "Concise biography, achievements, and practical background."
+        },
+        "photoUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "pattern": "^$|^https://.+",
+          "description": "Optional HTTPS portrait URL."
+        },
+        "diplomaTitle": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Title of verified diploma or international certificate."
+        },
+        "diplomaUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "pattern": "^$|^https://.+",
+          "description": "Optional HTTPS scan/document URL for the diploma or certificate."
+        },
+        "displayOrder": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 999,
+          "description": "Sort order on the faculty showcase."
+        },
+        "published": {
+          "type": "boolean",
+          "description": "True in public /teachers collection."
+        },
+        "authorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "authorEmail": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "fullName",
+        "roleTitle",
+        "directionId",
+        "experienceYears",
+        "teachingLanguage",
+        "bio",
+        "displayOrder",
+        "published",
+        "authorUid",
+        "authorEmail",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
     "AdmissionApplication": {
       "title": "AdmissionApplication",
       "description": "Prospective student application submitted via the landing form.",
@@ -81,45 +182,37 @@
         "fullName": {
           "type": "string",
           "minLength": 2,
-          "maxLength": 100,
-          "description": "Applicant full name."
+          "maxLength": 100
         },
         "phone": {
           "type": "string",
           "minLength": 9,
           "maxLength": 20,
-          "pattern": "^\\+998[0-9]{9}$",
-          "description": "Uzbekistan phone number in +998XXXXXXXXX format."
+          "pattern": "^\\+998[0-9]{9}$"
         },
         "directionId": {
           "type": "string",
           "minLength": 2,
-          "maxLength": 60,
-          "description": "Selected faculty/program identifier."
+          "maxLength": 60
         },
         "studyLanguage": {
           "type": "string",
-          "enum": ["ru", "uz"],
-          "description": "Preferred exam and instruction language."
+          "enum": ["ru", "uz"]
         },
         "branchId": {
           "type": "string",
-          "enum": ["chilonzor", "sergeli", "yunusobod", "german"],
-          "description": "Preferred campus branch."
+          "enum": ["chilonzor", "sergeli", "yunusobod", "german"]
         },
         "consent": {
-          "type": "boolean",
-          "description": "Applicant consent to personal data processing."
+          "type": "boolean"
         },
         "status": {
           "type": "string",
-          "enum": ["new", "contacted", "enrolled"],
-          "description": "Application processing status."
+          "enum": ["new", "contacted", "enrolled"]
         },
         "createdAt": {
           "type": "string",
-          "format": "date-time",
-          "description": "Server timestamp of submission."
+          "format": "date-time"
         }
       },
       "required": [
@@ -142,47 +235,41 @@
           "type": "string",
           "minLength": 5,
           "maxLength": 120,
-          "pattern": "^[a-z0-9._%+\\-]+@[a-z0-9.\\-]+\\.[a-z]{2,}$",
-          "description": "Lowercased Firebase Authentication email address."
+          "pattern": "^[a-z0-9._%+\\-]+@[a-z0-9.\\-]+\\.[a-z]{2,}$"
         },
         "canManageNews": {
-          "type": "boolean",
-          "description": "Permission to create, edit, publish, and delete news and drafts."
+          "type": "boolean"
+        },
+        "canManageTeachers": {
+          "type": "boolean"
         },
         "canManageApplications": {
-          "type": "boolean",
-          "description": "Permission to view, update status, and delete admission applications."
+          "type": "boolean"
         },
         "canManageAdmins": {
-          "type": "boolean",
-          "description": "Permission to assign and manage delegated administrators and their permissions."
+          "type": "boolean"
         },
         "note": {
           "type": "string",
-          "maxLength": 160,
-          "description": "Optional staff role label or note."
+          "maxLength": 160
         },
         "addedByUid": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 128,
-          "description": "UID of the admin who granted this role."
+          "maxLength": 128
         },
         "addedByEmail": {
           "type": "string",
           "minLength": 5,
-          "maxLength": 120,
-          "description": "Email of the admin who granted this role."
+          "maxLength": 120
         },
         "createdAt": {
           "type": "string",
-          "format": "date-time",
-          "description": "Server timestamp of initial role assignment."
+          "format": "date-time"
         },
         "updatedAt": {
           "type": "string",
-          "format": "date-time",
-          "description": "Server timestamp of last permission update."
+          "format": "date-time"
         }
       },
       "required": [
@@ -201,57 +288,41 @@
       "description": "Request created by an authenticated Firebase user awaiting permission assignment by an admin manager.",
       "type": "object",
       "properties": {
-        "uid": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 128,
-          "description": "Firebase Auth UID of the signed-in user."
-        },
-        "email": {
-          "type": "string",
-          "minLength": 5,
-          "maxLength": 120,
-          "description": "Verified email address of the signed-in user."
-        },
-        "requestedAt": {
-          "type": "string",
-          "format": "date-time",
-          "description": "Server timestamp of request."
-        }
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "email": { "type": "string", "minLength": 5, "maxLength": 120 },
+        "requestedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["uid", "email", "requestedAt"]
     }
   },
   "firestore": {
     "/news/{newsId}": {
-      "schema": {
-        "$ref": "#/entities/NewsArticle"
-      },
+      "schema": { "$ref": "#/entities/NewsArticle" },
       "description": "Publicly readable published news articles (bounded list <= 50; writes require canManageNews)."
     },
     "/news_drafts/{newsId}": {
-      "schema": {
-        "$ref": "#/entities/NewsArticle"
-      },
+      "schema": { "$ref": "#/entities/NewsArticle" },
       "description": "Unpublished news drafts restricted to admins with canManageNews."
     },
+    "/teachers/{teacherId}": {
+      "schema": { "$ref": "#/entities/TeacherProfile" },
+      "description": "Publicly readable faculty profiles and diplomas (bounded list <= 50; writes require canManageTeachers)."
+    },
+    "/teacher_drafts/{teacherId}": {
+      "schema": { "$ref": "#/entities/TeacherProfile" },
+      "description": "Unpublished teacher profiles restricted to admins with canManageTeachers."
+    },
     "/applications/{applicationId}": {
-      "schema": {
-        "$ref": "#/entities/AdmissionApplication"
-      },
+      "schema": { "$ref": "#/entities/AdmissionApplication" },
       "description": "Student admission applications (public create with strict validation; reads/updates/deletes require canManageApplications)."
     },
     "/admin_roles/{roleEmail}": {
-      "schema": {
-        "$ref": "#/entities/AdminRole"
-      },
-      "description": "Granular admin permissions keyed by lowercased email; self-get allowed for verified user, full management restricted to root admin or canManageAdmins."
+      "schema": { "$ref": "#/entities/AdminRole" },
+      "description": "Granular admin permissions keyed by lowercased email."
     },
     "/access_requests/{requestUid}": {
-      "schema": {
-        "$ref": "#/entities/AdminAccessRequest"
-      },
-      "description": "Pending admin access requests from verified Firebase Auth users awaiting role assignment."
+      "schema": { "$ref": "#/entities/AdminAccessRequest" },
+      "description": "Pending admin access requests from verified Firebase Auth users."
     }
   }
 }

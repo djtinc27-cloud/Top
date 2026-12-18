@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { ArrowRight, MessageSquare } from 'lucide-react';
-import { CAMPUS_IMAGES, UI_COPY } from '@/src/data/topexData';
+import { ArrowRight, MessageSquare, PhoneCall } from 'lucide-react';
+import { BRAND_INFO, CAMPUS_IMAGES, UI_COPY } from '@/src/data/topexData';
 import type { Language } from '@/src/types';
 
 interface HeroSectionProps {
@@ -15,7 +15,6 @@ export function HeroSection({ language, onOpenAiChat }: HeroSectionProps) {
   return (
     <section id="top" className="border-b border-slate-200 bg-white">
       <div className="mx-auto max-w-6xl px-4 pb-12 pt-8 sm:px-6 sm:pt-12 lg:pb-16 lg:pt-14">
-        {/* Dominant 2-column architectural split */}
         <div className="grid grid-cols-1 items-stretch gap-8 lg:grid-cols-12 lg:gap-10">
           <div className="flex flex-col justify-center lg:col-span-6">
             <p className="text-xs font-medium tracking-wide text-slate-500">
@@ -36,10 +35,19 @@ export function HeroSection({ language, onOpenAiChat }: HeroSectionProps) {
                 <span>{copy.primaryCta}</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </a>
+
+              <a
+                href={`tel:${BRAND_INFO.phones[0].replace(/\s+/g, '')}`}
+                className="inline-flex min-h-[46px] shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-900 transition-colors duration-150 hover:border-[#1D4ED8] hover:text-[#1D4ED8]"
+              >
+                <PhoneCall className="h-4 w-4 text-[#1D4ED8]" aria-hidden="true" />
+                <span className="font-mono-num">{copy.callCta}</span>
+              </a>
+
               <button
                 type="button"
                 onClick={onOpenAiChat}
-                className="inline-flex min-h-[46px] shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-medium text-slate-800 transition-colors duration-150 hover:border-slate-400 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8]"
+                className="inline-flex min-h-[46px] shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-800 transition-colors duration-150 hover:border-slate-400 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8]"
               >
                 <MessageSquare className="h-4 w-4 text-[#1D4ED8]" aria-hidden="true" />
                 <span>{copy.secondaryCta}</span>
@@ -53,11 +61,11 @@ export function HeroSection({ language, onOpenAiChat }: HeroSectionProps) {
                 <img
                   src={CAMPUS_IMAGES.hero}
                   alt={
-                    language === 'ru'
-                      ? 'Кампус Topex Texnikum в Ташкенте'
-                      : language === 'uz'
+                    language === 'uz'
                       ? 'Toshkentdagi Topex Texnikum kampusi'
-                      : 'Topex Texnikum campus in Tashkent'
+                      : language === 'de'
+                      ? 'Topex Texnikum Campus in Taschkent'
+                      : 'Кампус Topex Texnikum в Ташкенте'
                   }
                   referrerPolicy="no-referrer"
                   onError={() => setImgFailed(true)}
@@ -73,11 +81,11 @@ export function HeroSection({ language, onOpenAiChat }: HeroSectionProps) {
               )}
               <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/75 via-slate-950/25 to-transparent px-5 pb-4 pt-12">
                 <p className="text-xs font-medium text-slate-100">
-                  {language === 'ru'
-                    ? 'Чиланзар · Сергели · Юнусабад · Германский техникум (Богишамол, 276)'
-                    : language === 'uz'
+                  {language === 'uz'
                     ? 'Chilonzor · Sergeli · Yunusobod · Germaniya texnikumi (Bog‘ishamol, 276)'
-                    : 'Chilanzar · Sergeli · Yunusabad · German Technical College (276 Bogishamol)'}
+                    : language === 'de'
+                    ? 'Chilonzor · Sergeli · Yunusabad · Deutsches Technikum (Bogishamol 276)'
+                    : 'Чиланзар · Сергели · Юнусабад · Германский техникум (Богишамол, 276)'}
                 </p>
               </div>
             </div>

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { DIRECTIONS, UI_COPY } from '@/src/data/topexData';
+import { buildHref, navigateToRoute } from '@/src/utils/router';
 import type { DirectionCategory, Language } from '@/src/types';
 
 interface DirectionsSectionProps {
@@ -26,7 +27,11 @@ export function DirectionsSection({ language, onSelectDirection }: DirectionsSec
   const handleApplyClick = (directionId: string) => {
     onSelectDirection(directionId);
     const el = document.getElementById('apply');
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth' });
+    } else {
+      navigateToRoute('/apply', language);
+    }
   };
 
   return (
@@ -96,7 +101,16 @@ export function DirectionsSection({ language, onSelectDirection }: DirectionsSec
                       <span>{dir.duration[language]}</span>
                     </div>
                     <h3 className="font-display mt-2 text-lg font-bold leading-snug text-slate-950">
-                      {dir.title[language]}
+                      <a
+                        href={buildHref(`/programs/${dir.slug}`, language)}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          navigateToRoute(`/programs/${dir.slug}`, language);
+                        }}
+                        className="hover:text-[#1D4ED8]"
+                      >
+                        {dir.title[language]}
+                      </a>
                     </h3>
                     <p className="mt-2.5 text-sm leading-relaxed text-slate-600">
                       {dir.summary[language]}
@@ -107,14 +121,27 @@ export function DirectionsSection({ language, onSelectDirection }: DirectionsSec
                     <p className="text-xs font-medium text-slate-700">
                       {dir.outcome[language]}
                     </p>
-                    <button
-                      type="button"
-                      onClick={() => handleApplyClick(dir.id)}
-                      className="mt-3 inline-flex min-h-[40px] items-center gap-1.5 text-sm font-medium text-[#1D4ED8] transition-colors hover:text-[#1E40AF]"
-                    >
-                      <span>{copy.applyBtn}</span>
-                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                    </button>
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                      <button
+                        type="button"
+                        onClick={() => handleApplyClick(dir.id)}
+                        className="inline-flex min-h-[40px] items-center gap-1.5 text-sm font-medium text-[#1D4ED8] transition-colors hover:text-[#1E40AF]"
+                      >
+                        <span>{copy.applyBtn}</span>
+                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                      </button>
+
+                      <a
+                        href={buildHref(`/programs/${dir.slug}`, language)}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          navigateToRoute(`/programs/${dir.slug}`, language);
+                        }}
+                        className="text-xs font-semibold text-slate-500 hover:text-slate-950"
+                      >
+                        {copy.detailsBtn} →
+                      </a>
+                    </div>
                   </div>
                 </div>
               </article>

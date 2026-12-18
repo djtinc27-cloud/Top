@@ -1,42 +1,76 @@
-# Topex Texnikum — Веб-сайт, серверный прокси и админ-портал
+# Topex Texnikum — Официальный веб-сайт и портал приёмной комиссии
 
-Официальный веб-сайт частного офлайн-техникума **Topex Texnikum** (Ташкент, Узбекистан): 8 лицензированных направлений, 2 года обучения, диплом государственного образца, 4 филиала (включая Германский техникум в Юнусабаде, ул. Богишамол, 276).
+Многостраничное адаптивное веб-приложение для частного офлайн-техникума **Topex Texnikum** (Ташкент, Узбекистан, основан в 2022 году).
 
-## Архитектура проекта
+## Ключевые возможности
 
-- `index.html` + `src/App.tsx` — публичный мультиязычный сайт (**RU / UZ / EN**) без каких-либо ссылок или упоминаний админ-панели.
-- `admin.html` + `src/admin-main.tsx` — отдельный защищённый вход для администраторов (`admin@topex.uz` и `doriush@topex.uz`).
-- `server.ts` — Express-сервер с поддержкой Vite (dev) и `dist/` (prod), содержащий:
-  - `POST /api/chat` — серверный прокси для **Pollinations.ai** (ключ `POLLINATIONS_API_KEY` хранится только на сервере).
-  - `POST /api/apply` — серверный прокси отправки заявок в Telegram-бот `@TopExTexnikum_bot` (`TELEGRAM_BOT_TOKEN`) с жёстким ограничением частоты **1 заявка раз в 5 минут** на IP/номер телефона.
-- `src/services/firebase.ts` — работа с Firebase Auth и Cloud Firestore (лимит новостей `15` по умолчанию, максимум `50` по кнопке «Посмотреть все»).
-- `firestore.rules` и `firebase-blueprint.json` — серверные правила безопасности Firestore.
+- **Трёхъязычная локализация (`RU | UZ | DE`)** с сохранением выбора в URL (`?lang=ru|uz|de`), `localStorage`, динамическими `hreflang`-тегами и современной узбекской латиницей (`O‘`, `G‘`, `Sh`, `Ch`).
+- **Многостраничная маршрутизация и статическая предгенерация для SEO:**
+  - `/` — главная страница (оффер, партнёры, направления, преимущества, преподаватели, филиалы, новости, заявки)
+  - `/programs` и `/programs/[slug]` — 8 отдельных SEO-страниц по каждому направлению подготовки
+  - `/german-texnikum` — приоритетная программа «Германский техникум» (Юнусабад, Богишамол 276)
+  - `/teachers` — преподаватели-практики и просмотр подтверждённых дипломов
+  - `/campuses` — 4 филиала в Ташкенте, карты и 4 государственные лицензии
+  - `/news` и `/news/[id]` — лента новостей и отдельные страницы публикаций
+  - `/apply` — онлайн-заявка с валидацией телефона `+998XXXXXXXXX` и защитой от спама
+  - `/admin` и `/admin.html` — защищённая админ-панель (Firebase Authentication + RBAC)
+- **Панель администратора и RBAC (Firebase):**
+  - Главный супер-админ (`djtinc27@gmail.com`) с подтверждённым email управляет ролями сотрудников в коллекции `/admin_roles`.
+  - Гранулярные права: доступ к новостям, преподавателям и дипломам, заявкам абитуриентов и назначению администраторов.
+  - Безопасные правила `firestore.rules` (двухколлекционная модель публикаций и черновиков, защита персональных данных абитуриентов).
+- **ИИ-консультант и уведомления в Telegram:**
+  - Запросы к Pollinations AI и боту приёмной комиссии `@TopExTexnikum_bot` проксируются строго на стороне сервера (`server.ts` в Node-режиме или Cloudflare Worker `https://topex.djtinc27.workers.dev` на статическом хостинге GitHub Pages). Секретные ключи никогда не попадают в клиентскую сборку.
 
-## Настройка секретов окружения (обязательно для AI-чата и Telegram-бота)
+## Структура проекта
 
-Секретные токены **никогда не хранятся в клиентском коде**. Задайте их в панели **Settings → Secrets** (или в `.env` на сервере по шаблону `.env.example`):
+```text
+├── index.html                  # Точка входа основного приложения
+├── admin.html                  # Точка входа портала сотрудников (/admin.html)
+├── server.ts                   # Express-сервер с API-прокси (/api/chat, /api/apply)
+├── scripts/generate-seo.mjs    # Генератор sitemap.xml, robots.txt и статических HTML-маршрутов
+├── firestore.rules             # Правила безопасности Cloud Firestore
+├── firebase-blueprint.json     # Схема коллекций Firestore и Auth
+├── public/                     # Статические ассеты (.nojekyll, партнёры, sitemap.xml, robots.txt)
+└── src/
+    ├── App.tsx                 # Маршрутизатор и композиция страниц
+    ├── data/topexData.ts       # Контент (RU/UZ/DE), 8 направлений, филиалы, лицензии
+    ├── security/validation.ts  # Санитизация ввода, валидация телефонов/URL и кулдауны
+    ├── services/
+    │   ├── firebase.ts         # Firestore CRUD и RBAC-разрешения
+    │   └── pollinations.ts     # Клиент ИИ-консультанта и резервные ответы
+    ├── utils/
+    │   ├── router.ts           # History API маршрутизация (root и /Top/)
+    │   └── seo.ts              # Метатеги, canonical, hreflang и Schema.org JSON-LD
+    └── components/             # UI-компоненты, разделы и AdminPanel
+```
 
-- `POLLINATIONS_API_KEY` — ваш API-ключ Pollinations (`sk_...`)
-- `POLLINATIONS_MODEL` — модель Pollinations (по умолчанию `openai`)
-- `TELEGRAM_BOT_TOKEN` — токен Telegram-бота `@TopExTexnikum_bot`
-- `TELEGRAM_CHAT_ID` — ID чата/группы получателя заявок (если не задан, сервер автоматически подставит чат из последнего сообщения боту `getUpdates`; для этого отправьте `/start` боту `@TopExTexnikum_bot`).
+## Переменные окружения (`.env`)
 
-## Настройка админ-портала (`admin.html`)
+Создайте локальный `.env` на основе `.env.example` (не добавляйте `.env` в Git):
 
-1. Откройте `/admin.html` (например, `https://ваш-домен/admin.html`).
-2. Войдите под одним из созданных в Firebase Authentication аккаунтов: `admin@topex.uz` или `doriush@topex.uz`.
-3. Правила `firestore.rules` проверяют `request.auth.token.email_verified == true`. Если аккаунт был создан в консоли вручную и не верифицирован, в `admin.html` нажмите кнопку «Отправить письмо подтверждения» (либо отметьте email подтверждённым в Firebase).
+```env
+POLLINATIONS_API_KEY=...
+POLLINATIONS_MODEL=openai
+TELEGRAM_BOT_TOKEN=...
+TELEGRAM_CHAT_ID=...
+VITE_API_BASE_URL=
+```
 
-## Логотипы партнёров
-
-Все 19 логотипов подключаются по внешним URL из репозитория `https://djtinc27-cloud.github.io/topex/` с безопасной резервной заглушкой.
-
-## Локальный запуск и сборка
+## Команды разработки и сборки
 
 ```bash
+# 1. Установка зависимостей
 npm install
-npm run dev       # http://localhost:3000 и http://localhost:3000/admin.html
-npm run lint      # проверка TypeScript
-npm run build     # сборка dist/index.html и dist/admin.html
-npm start         # запуск продакшен-сервера
+
+# 2. Локальная разработка (Vite + Express на порту 3000)
+npm run dev
+
+# 3. Проверка TypeScript
+npm run lint
+
+# 4. Продакшн-сборка (включая sitemap.xml, robots.txt и предгенерацию маршрутов)
+npm run build
+
+# 5. Сборка для GitHub Pages с базовым путём /Top/
+npm run build:gh
 ```

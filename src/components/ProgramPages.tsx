@@ -1,0 +1,268 @@
+import { useState } from 'react';
+import { ArrowLeft, ArrowRight, CheckCircle2, Phone } from 'lucide-react';
+import { BRAND_INFO, DIRECTIONS, PRICING_DATA, UI_COPY } from '@/src/data/topexData';
+import { buildHref, navigateToRoute } from '@/src/utils/router';
+import type { Direction, Language } from '@/src/types';
+
+interface ProgramPagesProps {
+  language: Language;
+  selectedSlug?: string;
+  onApplyForDirection: (directionId: string) => void;
+}
+
+export function ProgramsCatalogPage({
+  language,
+  onApplyForDirection,
+}: Omit<ProgramPagesProps, 'selectedSlug'>) {
+  const copy = UI_COPY[language].directions;
+
+  return (
+    <div className="page-enter bg-[#F7F8FA]">
+      <section className="border-b border-slate-200 bg-white py-12 lg:py-16">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <p className="text-xs font-medium text-[#1D4ED8]">
+            Topex Texnikum · 2026/2027
+          </p>
+          <h1 className="font-display text-balance mt-2 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">
+            {copy.title}
+          </h1>
+          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
+            {copy.subtitle}
+          </p>
+        </div>
+      </section>
+
+      <section className="py-12 lg:py-16">
+        <div className="mx-auto grid max-w-6xl grid-cols-1 gap-6 px-4 sm:px-6 md:grid-cols-2">
+          {DIRECTIONS.map((dir) => (
+            <article
+              key={dir.id}
+              className="flex flex-col justify-between overflow-hidden rounded-xl border border-slate-200 bg-white p-6"
+            >
+              <div>
+                <div className="flex items-center justify-between text-xs text-slate-500">
+                  <span className="font-mono-num font-bold text-[#1D4ED8]">
+                    {dir.code} · {dir.duration[language]}
+                  </span>
+                  <span>{dir.examSubjects[language]}</span>
+                </div>
+                <h2 className="font-display mt-2 text-xl font-bold text-slate-950">
+                  {dir.title[language]}
+                </h2>
+                <p className="mt-2.5 text-sm leading-relaxed text-slate-600">
+                  {dir.summary[language]}
+                </p>
+                <ul className="mt-4 space-y-1.5 border-t border-slate-100 pt-4 text-xs text-slate-700">
+                  {dir.modules.map((m) => (
+                    <li key={m.ru} className="flex items-start gap-2">
+                      <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#1D4ED8]" />
+                      <span>{m[language]}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-slate-100 pt-4">
+                <a
+                  href={buildHref(`/programs/${dir.slug}`, language)}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigateToRoute(`/programs/${dir.slug}`, language);
+                  }}
+                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-[#1D4ED8] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1E40AF]"
+                >
+                  <span>{copy.detailsBtn}</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </a>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    onApplyForDirection(dir.id);
+                    navigateToRoute('/apply', language);
+                  }}
+                  className="inline-flex min-h-[40px] items-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-medium text-slate-800 hover:bg-slate-50"
+                >
+                  {copy.applyBtn}
+                </button>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}
+
+export function ProgramDetailPage({
+  language,
+  selectedSlug,
+  onApplyForDirection,
+}: ProgramPagesProps) {
+  const [imgFailed, setImgFailed] = useState(false);
+  const direction: Direction =
+    DIRECTIONS.find((d) => d.slug === selectedSlug || d.id === selectedSlug) ?? DIRECTIONS[0];
+
+  const backLabel =
+    language === 'uz'
+      ? 'Barcha 8 yo‘nalish'
+      : language === 'de'
+      ? 'Alle 8 Programme'
+      : 'Все 8 направлений';
+
+  return (
+    <div className="page-enter bg-[#F7F8FA]">
+      <section className="border-b border-slate-200 bg-white py-12 lg:py-16">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <a
+            href={buildHref('/programs', language)}
+            onClick={(e) => {
+              e.preventDefault();
+              navigateToRoute('/programs', language);
+            }}
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1D4ED8] hover:underline"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            <span>{backLabel}</span>
+          </a>
+
+          <div className="mt-6 grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
+            <div className="lg:col-span-7">
+              <p className="font-mono-num text-xs font-semibold text-[#1D4ED8]">
+                {direction.code} · {direction.duration[language]}
+              </p>
+              <h1 className="font-display text-balance mt-2 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">
+                {direction.title[language]}
+              </h1>
+              <p className="mt-4 text-base leading-relaxed text-slate-600">
+                {direction.summary[language]}
+              </p>
+
+              <div className="mt-6 flex flex-wrap gap-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    onApplyForDirection(direction.id);
+                    navigateToRoute('/apply', language);
+                  }}
+                  className="inline-flex min-h-[46px] items-center gap-2 rounded-lg bg-[#1D4ED8] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#1E40AF]"
+                >
+                  <span>{UI_COPY[language].nav.cta}</span>
+                  <ArrowRight className="h-4 w-4" />
+                </button>
+                <a
+                  href={`tel:${BRAND_INFO.phones[0].replace(/\s+/g, '')}`}
+                  className="inline-flex min-h-[46px] items-center gap-2 rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-medium text-slate-800 hover:bg-slate-50"
+                >
+                  <Phone className="h-4 w-4 text-[#1D4ED8]" />
+                  <span className="font-mono-num">{BRAND_INFO.phones[0]}</span>
+                </a>
+              </div>
+            </div>
+
+            {direction.image && !imgFailed && (
+              <div className="overflow-hidden rounded-xl border border-slate-200 bg-slate-100 lg:col-span-5">
+                <img
+                  src={direction.image}
+                  alt={direction.title[language]}
+                  referrerPolicy="no-referrer"
+                  onError={() => setImgFailed(true)}
+                  className="h-64 w-full object-cover sm:h-72"
+                />
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+
+      <section className="py-12 lg:py-16">
+        <div className="mx-auto grid max-w-6xl grid-cols-1 gap-8 px-4 sm:px-6 lg:grid-cols-12">
+          <div className="space-y-6 lg:col-span-7">
+            <div className="rounded-xl border border-slate-200 bg-white p-6">
+              <h2 className="font-display text-xl font-bold text-slate-950">
+                {language === 'uz'
+                  ? 'O‘quv dasturi modullari'
+                  : language === 'de'
+                  ? 'Studienmodule im Überblick'
+                  : 'Ключевые модули программы'}
+              </h2>
+              <ul className="mt-4 space-y-3">
+                {direction.modules.map((mod, idx) => (
+                  <li
+                    key={mod.ru}
+                    className="flex items-start gap-3 rounded-lg border border-slate-100 bg-[#F7F8FA] p-3.5 text-sm text-slate-800"
+                  >
+                    <span className="font-mono-num text-xs font-bold text-[#1D4ED8]">
+                      0{idx + 1}
+                    </span>
+                    <span>{mod[language]}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="rounded-xl border border-slate-200 bg-white p-6">
+              <h2 className="font-display text-xl font-bold text-slate-950">
+                {language === 'uz'
+                  ? 'Bitiruvdan keyingi karyera va OTM'
+                  : language === 'de'
+                  ? 'Berufs- & Studienperspektiven'
+                  : 'Кем работают выпускники и дальнейший рост'}
+              </h2>
+              <ul className="mt-4 space-y-2.5 text-sm text-slate-700">
+                {direction.careerPaths.map((cp) => (
+                  <li key={cp.ru} className="flex items-center gap-2.5">
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+                    <span>{cp[language]}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          <div className="space-y-4 lg:col-span-5">
+            <div className="rounded-xl border border-slate-200 bg-white p-6">
+              <h3 className="font-display text-lg font-bold text-slate-950">
+                {UI_COPY[language].admissions.tuitionTitle}
+              </h3>
+              <dl className="mt-4 space-y-3 border-t border-slate-100 pt-4 text-sm">
+                <div className="flex justify-between">
+                  <dt className="text-slate-600">
+                    {language === 'uz' ? 'Ta’lim shakli' : language === 'de' ? 'Format' : 'Формат'}
+                  </dt>
+                  <dd className="text-right font-medium text-slate-900">
+                    {direction.studyFormat[language]}
+                  </dd>
+                </div>
+                <div className="flex justify-between">
+                  <dt className="text-slate-600">
+                    {language === 'uz' ? 'Kirish imtihoni' : language === 'de' ? 'Aufnahmeprüfung' : 'Экзамен'}
+                  </dt>
+                  <dd className="text-right font-medium text-slate-900">
+                    {direction.examSubjects[language]}
+                  </dd>
+                </div>
+                <div className="flex justify-between">
+                  <dt className="text-slate-600">
+                    {language === 'uz' ? 'O‘qish narxi' : language === 'de' ? 'Studiengebühr' : 'Обучение'}
+                  </dt>
+                  <dd className="font-mono-num text-right font-bold text-[#1D4ED8]">
+                    {PRICING_DATA.tuitionMonthlyUzs} / {PRICING_DATA.tuitionYearlyUzs}
+                  </dd>
+                </div>
+                <div className="flex justify-between">
+                  <dt className="text-slate-600">
+                    {UI_COPY[language].admissions.dormTitle}
+                  </dt>
+                  <dd className="font-mono-num text-right font-semibold text-slate-900">
+                    {PRICING_DATA.dormMonthlyUzs} / {PRICING_DATA.dormYearlyUzs}
+                  </dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}

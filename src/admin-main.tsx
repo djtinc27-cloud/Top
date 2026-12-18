@@ -18,7 +18,11 @@ function AdminApp() {
           isAdminView
         />
         <main className="flex-1">
-          <AdminPanel language={language} onNewsMutated={() => undefined} />
+          <AdminPanel
+            language={language}
+            onNewsMutated={() => undefined}
+            onTeachersMutated={() => undefined}
+          />
         </main>
       </div>
     </ErrorBoundary>

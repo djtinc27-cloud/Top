@@ -11,6 +11,13 @@ export const BLUEPRINT_LIMITS = {
   newsContentMin: 20,
   newsContentMax: 8000,
   newsImageUrlMax: 500,
+  teacherNameMin: 2,
+  teacherNameMax: 100,
+  teacherRoleMin: 2,
+  teacherRoleMax: 120,
+  teacherBioMin: 10,
+  teacherBioMax: 800,
+  teacherDiplomaTitleMax: 160,
   roleNoteMax: 160,
   appNameMin: 2,
   appNameMax: 100,
@@ -25,6 +32,8 @@ export const NEWS_CATEGORIES: readonly NewsCategory[] = [
   'Партнёры',
   'Кампус',
 ];
+
+export const TEACHING_LANGUAGES = ['ru', 'uz', 'de', 'ru-uz'] as const;
 
 export function sanitizePlainText(input: string, maxLength: number): string {
   if (typeof input !== 'string') return '';
@@ -105,6 +114,66 @@ export function validateNewsInput(input: {
   const trimmedUrl = input.imageUrl.trim();
   if (trimmedUrl && !isValidHttpsUrl(trimmedUrl)) {
     return 'Ссылка на изображение должна начинаться с https:// и быть короче 500 символов.';
+  }
+
+  return null;
+}
+
+export function validateTeacherInput(input: {
+  fullName: string;
+  roleTitle: string;
+  directionId: string;
+  experienceYears: number;
+  teachingLanguage: string;
+  bio: string;
+  photoUrl: string;
+  diplomaTitle: string;
+  diplomaUrl: string;
+}): string | null {
+  const fullName = sanitizeSingleLine(input.fullName, BLUEPRINT_LIMITS.teacherNameMax + 1);
+  if (
+    fullName.length < BLUEPRINT_LIMITS.teacherNameMin ||
+    fullName.length > BLUEPRINT_LIMITS.teacherNameMax
+  ) {
+    return `ФИО преподавателя должно содержать от ${BLUEPRINT_LIMITS.teacherNameMin} до ${BLUEPRINT_LIMITS.teacherNameMax} символов.`;
+  }
+
+  const roleTitle = sanitizeSingleLine(input.roleTitle, BLUEPRINT_LIMITS.teacherRoleMax + 1);
+  if (
+    roleTitle.length < BLUEPRINT_LIMITS.teacherRoleMin ||
+    roleTitle.length > BLUEPRINT_LIMITS.teacherRoleMax
+  ) {
+    return `Должность/специализация должна содержать от ${BLUEPRINT_LIMITS.teacherRoleMin} до ${BLUEPRINT_LIMITS.teacherRoleMax} символов.`;
+  }
+
+  if (!input.directionId || input.directionId.length < 2) {
+    return 'Выберите направление обучения.';
+  }
+
+  const exp = Number(input.experienceYears);
+  if (!Number.isInteger(exp) || exp < 0 || exp > 60) {
+    return 'Стаж должен быть целым числом от 0 до 60 лет.';
+  }
+
+  if (!TEACHING_LANGUAGES.includes(input.teachingLanguage as (typeof TEACHING_LANGUAGES)[number])) {
+    return 'Выберите язык преподавания.';
+  }
+
+  const bio = sanitizePlainText(input.bio, BLUEPRINT_LIMITS.teacherBioMax + 1);
+  if (bio.length < BLUEPRINT_LIMITS.teacherBioMin || bio.length > BLUEPRINT_LIMITS.teacherBioMax) {
+    return `Описание опыта должно содержать от ${BLUEPRINT_LIMITS.teacherBioMin} до ${BLUEPRINT_LIMITS.teacherBioMax} символов.`;
+  }
+
+  if (input.photoUrl.trim() && !isValidHttpsUrl(input.photoUrl.trim())) {
+    return 'URL фото должен начинаться с https:// (до 500 символов).';
+  }
+
+  if (input.diplomaTitle.trim().length > BLUEPRINT_LIMITS.teacherDiplomaTitleMax) {
+    return `Название диплома не должно превышать ${BLUEPRINT_LIMITS.teacherDiplomaTitleMax} символов.`;
+  }
+
+  if (input.diplomaUrl.trim() && !isValidHttpsUrl(input.diplomaUrl.trim())) {
+    return 'URL диплома/сертификата должен начинаться с https:// (до 500 символов).';
   }
 
   return null;

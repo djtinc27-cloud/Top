@@ -3,16 +3,18 @@ import { ArrowRight, Newspaper, X } from 'lucide-react';
 import { UI_COPY } from '@/src/data/topexData';
 import { fetchPublishedNews } from '@/src/services/firebase';
 import { isValidHttpsUrl } from '@/src/security/validation';
+import { buildHref, navigateToRoute } from '@/src/utils/router';
 import type { Language, NewsArticle } from '@/src/types';
 
 interface NewsSectionProps {
   language: Language;
   refreshSignal?: number;
+  fullPage?: boolean;
 }
 
 function formatNewsDate(ms: number, language: Language): string {
   try {
-    const locale = language === 'uz' ? 'uz-UZ' : language === 'en' ? 'en-US' : 'ru-RU';
+    const locale = language === 'uz' ? 'uz-UZ' : language === 'de' ? 'de-DE' : 'ru-RU';
     return new Intl.DateTimeFormat(locale, {
       day: '2-digit',
       month: 'short',
@@ -23,9 +25,9 @@ function formatNewsDate(ms: number, language: Language): string {
   }
 }
 
-export function NewsSection({ language, refreshSignal = 0 }: NewsSectionProps) {
+export function NewsSection({ language, refreshSignal = 0, fullPage = false }: NewsSectionProps) {
   const [items, setItems] = useState<NewsArticle[]>([]);
-  const [limitMode, setLimitMode] = useState<15 | 50>(15);
+  const [limitMode, setLimitMode] = useState<15 | 50>(fullPage ? 50 : 15);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedArticle, setSelectedArticle] = useState<NewsArticle | null>(null);
@@ -62,13 +64,22 @@ export function NewsSection({ language, refreshSignal = 0 }: NewsSectionProps) {
   }, [selectedArticle]);
 
   return (
-    <section id="news" className="border-b border-slate-200 bg-white py-16 lg:py-20">
+    <section
+      id="news"
+      className={`border-b border-slate-200 bg-white ${fullPage ? 'py-12 lg:py-16' : 'py-16 lg:py-20'}`}
+    >
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
-            <h2 className="font-display text-balance text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">
-              {copy.title}
-            </h2>
+            {fullPage ? (
+              <h1 className="font-display text-balance text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">
+                {copy.title}
+              </h1>
+            ) : (
+              <h2 className="font-display text-balance text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">
+                {copy.title}
+              </h2>
+            )}
             <p className="mt-2 max-w-2xl text-sm text-slate-600 sm:text-base">
               {copy.subtitle}
             </p>
@@ -105,9 +116,7 @@ export function NewsSection({ language, refreshSignal = 0 }: NewsSectionProps) {
         {!loading && !error && items.length === 0 && (
           <div className="mt-10 flex flex-col items-start gap-3 rounded-xl border border-slate-200 bg-[#F7F8FA] p-8">
             <Newspaper className="h-6 w-6 text-slate-400" aria-hidden="true" />
-            <p className="max-w-xl text-sm leading-relaxed text-slate-600">
-              {copy.empty}
-            </p>
+            <p className="max-w-xl text-sm leading-relaxed text-slate-600">{copy.empty}</p>
           </div>
         )}
 
@@ -155,7 +164,16 @@ export function NewsSection({ language, refreshSignal = 0 }: NewsSectionProps) {
                           </time>
                         </div>
                         <h3 className="font-display mt-2 text-lg font-bold leading-snug text-slate-950">
-                          {article.title}
+                          <a
+                            href={buildHref(`/news/${article.id}`, language)}
+                            onClick={(e) => {
+                              e.preventDefault();
+                              navigateToRoute(`/news/${article.id}`, language);
+                            }}
+                            className="hover:text-[#1D4ED8]"
+                          >
+                            {article.title}
+                          </a>
                         </h3>
                         <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-slate-600">
                           {article.summary}
@@ -163,14 +181,24 @@ export function NewsSection({ language, refreshSignal = 0 }: NewsSectionProps) {
                       </div>
                     </div>
 
-                    <div className="border-t border-slate-100 px-6 py-3.5">
-                      <button
-                        type="button"
-                        onClick={() => setSelectedArticle(article)}
+                    <div className="flex items-center justify-between border-t border-slate-100 px-6 py-3.5">
+                      <a
+                        href={buildHref(`/news/${article.id}`, language)}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          navigateToRoute(`/news/${article.id}`, language);
+                        }}
                         className="inline-flex min-h-[38px] items-center gap-1.5 text-sm font-medium text-[#1D4ED8] hover:text-[#1E40AF]"
                       >
                         <span>{copy.readMore}</span>
                         <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                      </a>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedArticle(article)}
+                        className="text-xs text-slate-400 hover:text-slate-700"
+                      >
+                        {language === 'uz' ? 'Tezkor' : language === 'de' ? 'Vorschau' : 'Быстро'}
                       </button>
                     </div>
                   </article>

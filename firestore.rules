@@ -52,6 +52,14 @@ service cloud.firestore {
         || (hasAdminRoleDoc() && get(adminRoleDocPath()).data.canManageNews == true);
     }
 
+    function canManageTeachers() {
+      return isRootAdmin()
+        || (hasAdminRoleDoc() && (
+          ('canManageTeachers' in get(adminRoleDocPath()).data && get(adminRoleDocPath()).data.canManageTeachers == true)
+          || get(adminRoleDocPath()).data.canManageNews == true
+        ));
+    }
+
     function canManageApplications() {
       return isRootAdmin()
         || (hasAdminRoleDoc() && get(adminRoleDocPath()).data.canManageApplications == true);
@@ -66,7 +74,7 @@ service cloud.firestore {
       return cat in ['Набор', 'Олимпиады', 'Партнёры', 'Кампус'];
     }
 
-    function isValidImageUrl(url) {
+    function isValidHttpsOrEmpty(url) {
       return url is string
         && url.size() <= 500
         && (url == '' || url.matches('^https://.+'));
@@ -100,7 +108,57 @@ service cloud.firestore {
         && data.summary is string && data.summary.size() >= 10 && data.summary.size() <= 400
         && data.content is string && data.content.size() >= 20 && data.content.size() <= 8000
         && isValidCategory(data.category)
-        && (!('imageUrl' in data) || isValidImageUrl(data.imageUrl))
+        && (!('imageUrl' in data) || isValidHttpsOrEmpty(data.imageUrl))
+        && data.published is bool
+        && (!requirePublishedTrue || data.published == true)
+        && data.authorUid is string && data.authorUid.size() >= 1 && data.authorUid.size() <= 128
+        && data.authorEmail is string && data.authorEmail.size() >= 5 && data.authorEmail.size() <= 120
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTeacherPayload(data, requirePublishedTrue) {
+      return data.keys().hasAll([
+          'fullName',
+          'roleTitle',
+          'directionId',
+          'experienceYears',
+          'teachingLanguage',
+          'bio',
+          'displayOrder',
+          'published',
+          'authorUid',
+          'authorEmail',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'fullName',
+          'roleTitle',
+          'directionId',
+          'experienceYears',
+          'teachingLanguage',
+          'bio',
+          'photoUrl',
+          'diplomaTitle',
+          'diplomaUrl',
+          'displayOrder',
+          'published',
+          'authorUid',
+          'authorEmail',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 100
+        && data.roleTitle is string && data.roleTitle.size() >= 2 && data.roleTitle.size() <= 120
+        && data.directionId is string && data.directionId.size() >= 2 && data.directionId.size() <= 60
+        && data.experienceYears is int && data.experienceYears >= 0 && data.experienceYears <= 60
+        && data.teachingLanguage in ['ru', 'uz', 'de', 'ru-uz']
+        && data.bio is string && data.bio.size() >= 10 && data.bio.size() <= 800
+        && (!('photoUrl' in data) || isValidHttpsOrEmpty(data.photoUrl))
+        && (!('diplomaTitle' in data) || (data.diplomaTitle is string && data.diplomaTitle.size() <= 160))
+        && (!('diplomaUrl' in data) || isValidHttpsOrEmpty(data.diplomaUrl))
+        && data.displayOrder is int && data.displayOrder >= 0 && data.displayOrder <= 999
         && data.published is bool
         && (!requirePublishedTrue || data.published == true)
         && data.authorUid is string && data.authorUid.size() >= 1 && data.authorUid.size() <= 128
@@ -154,6 +212,7 @@ service cloud.firestore {
         && data.keys().hasOnly([
           'email',
           'canManageNews',
+          'canManageTeachers',
           'canManageApplications',
           'canManageAdmins',
           'note',
@@ -164,6 +223,7 @@ service cloud.firestore {
         ])
         && isValidEmailId(data.email)
         && data.canManageNews is bool
+        && (!('canManageTeachers' in data) || data.canManageTeachers is bool)
         && data.canManageApplications is bool
         && data.canManageAdmins is bool
         && (!('note' in data) || (data.note is string && data.note.size() <= 160))
@@ -214,7 +274,7 @@ service cloud.firestore {
       allow delete: if canManageNews() && isValidId(newsId);
     }
 
-    // Unpublished drafts: strictly isolated to admins with canManageNews
+    // Unpublished news drafts
     match /news_drafts/{newsId} {
       allow get: if canManageNews() && isValidId(newsId);
       allow list: if canManageNews() && request.query.limit != null && request.query.limit <= 50;
@@ -245,6 +305,82 @@ service cloud.firestore {
         ]);
 
       allow delete: if canManageNews() && isValidId(newsId);
+    }
+
+    // Public published teacher profiles & verified diplomas
+    match /teachers/{teacherId} {
+      allow get: if isValidId(teacherId);
+      allow list: if request.query.limit != null && request.query.limit <= 50;
+
+      allow create: if canManageTeachers()
+        && isValidId(teacherId)
+        && isValidTeacherPayload(incoming(), true)
+        && incoming().authorUid == request.auth.uid
+        && incoming().authorEmail == request.auth.token.email
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if canManageTeachers()
+        && isValidId(teacherId)
+        && isValidTeacherPayload(incoming(), true)
+        && incoming().authorUid == existing().authorUid
+        && incoming().authorEmail == existing().authorEmail
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'fullName',
+          'roleTitle',
+          'directionId',
+          'experienceYears',
+          'teachingLanguage',
+          'bio',
+          'photoUrl',
+          'diplomaTitle',
+          'diplomaUrl',
+          'displayOrder',
+          'published',
+          'updatedAt'
+        ]);
+
+      allow delete: if canManageTeachers() && isValidId(teacherId);
+    }
+
+    // Unpublished teacher drafts
+    match /teacher_drafts/{teacherId} {
+      allow get: if canManageTeachers() && isValidId(teacherId);
+      allow list: if canManageTeachers() && request.query.limit != null && request.query.limit <= 50;
+
+      allow create: if canManageTeachers()
+        && isValidId(teacherId)
+        && isValidTeacherPayload(incoming(), false)
+        && incoming().authorUid == request.auth.uid
+        && incoming().authorEmail == request.auth.token.email
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if canManageTeachers()
+        && isValidId(teacherId)
+        && isValidTeacherPayload(incoming(), false)
+        && incoming().authorUid == existing().authorUid
+        && incoming().authorEmail == existing().authorEmail
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'fullName',
+          'roleTitle',
+          'directionId',
+          'experienceYears',
+          'teachingLanguage',
+          'bio',
+          'photoUrl',
+          'diplomaTitle',
+          'diplomaUrl',
+          'displayOrder',
+          'published',
+          'updatedAt'
+        ]);
+
+      allow delete: if canManageTeachers() && isValidId(teacherId);
     }
 
     // Student admission applications: public create with strict validation; reads/status updates require canManageApplications
@@ -318,6 +454,7 @@ service cloud.firestore {
         && incoming().updatedAt == request.time
         && incoming().diff(existing()).affectedKeys().hasOnly([
           'canManageNews',
+          'canManageTeachers',
           'canManageApplications',
           'canManageAdmins',
           'note',

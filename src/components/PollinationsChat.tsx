@@ -24,11 +24,11 @@ const QUICK_PROMPTS: Record<Language, string[]> = {
     'Germaniya texnikumi qayerda joylashgan?',
     '8 ta yo‘nalish haqida aytib bering',
   ],
-  en: [
-    'What is the tuition and dormitory cost?',
-    'What are the entrance exam subjects?',
-    'Where is the German Technical College?',
-    'List all 8 study programs',
+  de: [
+    'Wie hoch sind Studien- und Wohnheimgebühren?',
+    'Welche Fächer umfasst die Aufnahmeprüfung?',
+    'Wo liegt das Deutsche Technikum?',
+    'Welche 8 Fachrichtungen gibt es?',
   ],
 };
 
@@ -36,8 +36,8 @@ function getWelcomeText(language: Language): string {
   if (language === 'uz') {
     return 'Assalomu alaykum! Men Topex Texnikum qabul komissiyasining AI-maslahatchisiman. 8 ta yo‘nalish, narxlar, yotoqxona, imtihonlar yoki filiallar haqida so‘rashingiz mumkin.';
   }
-  if (language === 'en') {
-    return 'Hello! I am the Topex Texnikum AI admissions advisor. Ask about our 8 programs, tuition, dormitory, entrance exams, or Tashkent campuses.';
+  if (language === 'de') {
+    return 'Guten Tag! Ich bin der KI-Berater von Topex Texnikum. Fragen Sie mich gerne zu unseren 8 Programmen, Gebühren, Wohnheim, Prüfungen oder unseren 4 Standorten in Taschkent.';
   }
   return 'Здравствуйте! Я AI-консультант приёмной комиссии Topex Texnikum. Спросите о 8 направлениях, стоимости обучения, общежитии, экзаменах или филиалах.';
 }
@@ -100,11 +100,11 @@ export function PollinationsChat({ isOpen, onToggle, language }: PollinationsCha
           role: 'assistant',
           isError: true,
           content:
-            language === 'ru'
-              ? `Не удалось получить ответ от сервиса Pollinations.ai. Повторите запрос или позвоните в приёмную комиссию: ${BRAND_INFO.phones[0]}`
-              : language === 'uz'
+            language === 'uz'
               ? `Pollinations.ai xizmatidan javob olib bo‘lmadi. Qayta urinib ko‘ring yoki qabul komissiyasiga qo‘ng‘iroq qiling: ${BRAND_INFO.phones[0]}`
-              : `Could not reach Pollinations.ai right now. Please retry or call admissions: ${BRAND_INFO.phones[0]}`,
+              : language === 'de'
+              ? `Antwort momentan nicht verfügbar. Bitte versuchen Sie es erneut oder rufen Sie uns an: ${BRAND_INFO.phones[0]}`
+              : `Не удалось получить ответ от сервиса Pollinations.ai. Повторите запрос или позвоните в приёмную комиссию: ${BRAND_INFO.phones[0]}`,
           createdAt: Date.now(),
         },
       ]);
@@ -132,26 +132,27 @@ export function PollinationsChat({ isOpen, onToggle, language }: PollinationsCha
 
   return (
     <>
+      {/* Desktop floating toggle button; on mobile, MobileActionBar owns the sticky trigger */}
       {!isOpen && (
         <button
           type="button"
           onClick={() => onToggle(true)}
           aria-label={
-            language === 'ru'
-              ? 'Открыть AI-консультанта'
-              : language === 'uz'
+            language === 'uz'
               ? 'AI-maslahatchini ochish'
-              : 'Open AI Advisor'
+              : language === 'de'
+              ? 'KI-Berater öffnen'
+              : 'Открыть AI-консультанта'
           }
-          className="fixed bottom-4 right-4 z-40 inline-flex h-12 items-center gap-2 rounded-xl bg-[#0F172A] px-4 text-sm font-medium text-white shadow-lg transition-transform duration-150 hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8]"
+          className="fixed bottom-5 right-5 z-40 hidden h-12 items-center gap-2 rounded-xl bg-[#0F172A] px-4 text-sm font-medium text-white shadow-lg transition-transform duration-150 hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] md:inline-flex"
         >
           <MessageSquare className="h-4 w-4 text-amber-400" aria-hidden="true" />
           <span className="whitespace-nowrap">
-            {language === 'ru'
-              ? 'AI-консультант'
-              : language === 'uz'
+            {language === 'uz'
               ? 'AI-maslahatchi'
-              : 'AI Advisor'}
+              : language === 'de'
+              ? 'KI-Berater'
+              : 'AI-консультант'}
           </span>
         </button>
       )}
@@ -165,11 +166,11 @@ export function PollinationsChat({ isOpen, onToggle, language }: PollinationsCha
           <div className="flex items-center justify-between border-b border-slate-200 bg-[#0F172A] px-4 py-3 text-white">
             <div>
               <h3 className="font-display text-sm font-bold">
-                {language === 'ru'
-                  ? 'AI-консультант Topex'
-                  : language === 'uz'
+                {language === 'uz'
                   ? 'Topex AI-maslahatchi'
-                  : 'Topex AI Advisor'}
+                  : language === 'de'
+                  ? 'Topex KI-Berater'
+                  : 'AI-консультант Topex'}
               </h3>
               <p className="text-[11px] text-slate-300">
                 Pollinations.ai · {BRAND_INFO.phones[0]}
@@ -180,11 +181,11 @@ export function PollinationsChat({ isOpen, onToggle, language }: PollinationsCha
                 type="button"
                 onClick={handleClear}
                 title={
-                  language === 'ru'
-                    ? 'Очистить историю'
-                    : language === 'uz'
+                  language === 'uz'
                     ? 'Tarixni tozalash'
-                    : 'Clear chat'
+                    : language === 'de'
+                    ? 'Verlauf leeren'
+                    : 'Очистить историю'
                 }
                 aria-label="Clear chat"
                 className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white"
@@ -225,11 +226,11 @@ export function PollinationsChat({ isOpen, onToggle, language }: PollinationsCha
             {loading && (
               <div className="flex justify-start">
                 <div className="rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs text-slate-500">
-                  {language === 'ru'
-                    ? 'Печатает ответ...'
-                    : language === 'uz'
+                  {language === 'uz'
                     ? 'Javob yozilmoqda...'
-                    : 'Typing response...'}
+                    : language === 'de'
+                    ? 'Antwort wird erstellt...'
+                    : 'Печатает ответ...'}
                 </div>
               </div>
             )}
@@ -242,11 +243,11 @@ export function PollinationsChat({ isOpen, onToggle, language }: PollinationsCha
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 <span>
-                  {language === 'ru'
-                    ? 'Повторить запрос'
-                    : language === 'uz'
+                  {language === 'uz'
                     ? 'Qayta urinish'
-                    : 'Retry'}
+                    : language === 'de'
+                    ? 'Erneut senden'
+                    : 'Повторить запрос'}
                 </span>
               </button>
             )}
@@ -275,11 +276,11 @@ export function PollinationsChat({ isOpen, onToggle, language }: PollinationsCha
               maxLength={BLUEPRINT_LIMITS.chatMessageMax}
               onChange={(e) => setInput(e.target.value)}
               placeholder={
-                language === 'ru'
-                  ? 'Задайте вопрос о поступлении...'
-                  : language === 'uz'
+                language === 'uz'
                   ? 'Qabul bo‘yicha savol bering...'
-                  : 'Ask an admission question...'
+                  : language === 'de'
+                  ? 'Frage zur Bewerbung stellen...'
+                  : 'Задайте вопрос о поступлении...'
               }
               className="min-h-[42px] flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1D4ED8] focus:outline-none"
             />

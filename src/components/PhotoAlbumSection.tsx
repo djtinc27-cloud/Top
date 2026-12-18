@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { CAMPUS_GALLERY, UI_COPY } from '@/src/data/topexData';
-import type { GalleryCategory, Language } from '@/src/types';
+import type { GalleryCategory, GalleryPhoto, Language } from '@/src/types';
 
 interface PhotoAlbumSectionProps {
   language: Language;
@@ -10,6 +10,7 @@ interface PhotoAlbumSectionProps {
 export function PhotoAlbumSection({ language }: PhotoAlbumSectionProps) {
   const [filter, setFilter] = useState<GalleryCategory>('all');
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
+  const [useFallback, setUseFallback] = useState<Record<string, boolean>>({});
   const [failedIds, setFailedIds] = useState<Record<string, boolean>>({});
   const copy = UI_COPY[language].gallery;
 
@@ -24,6 +25,17 @@ export function PhotoAlbumSection({ language }: PhotoAlbumSectionProps) {
     { id: 'classes-labs', label: copy.filters['classes-labs'] },
     { id: 'dorm-events', label: copy.filters['dorm-events'] },
   ];
+
+  const getPhotoSrc = (photo: GalleryPhoto) =>
+    useFallback[photo.id] && photo.fallbackUrl ? photo.fallbackUrl : photo.imageUrl;
+
+  const handlePhotoError = (photo: GalleryPhoto) => {
+    if (!useFallback[photo.id] && photo.fallbackUrl) {
+      setUseFallback((prev) => ({ ...prev, [photo.id]: true }));
+    } else {
+      setFailedIds((prev) => ({ ...prev, [photo.id]: true }));
+    }
+  };
 
   useEffect(() => {
     if (lightboxIdx === null) return;
@@ -101,10 +113,10 @@ export function PhotoAlbumSection({ language }: PhotoAlbumSectionProps) {
                 <div className={`w-full overflow-hidden bg-slate-100 ${isFeatured ? 'h-64 sm:h-72' : 'h-52'}`}>
                   {!failed ? (
                     <img
-                      src={photo.imageUrl}
+                      src={getPhotoSrc(photo)}
                       alt={photo.title[language]}
                       referrerPolicy="no-referrer"
-                      onError={() => setFailedIds((prev) => ({ ...prev, [photo.id]: true }))}
+                      onError={() => handlePhotoError(photo)}
                       className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
                     />
                   ) : (
@@ -167,9 +179,10 @@ export function PhotoAlbumSection({ language }: PhotoAlbumSectionProps) {
 
             <div className="relative flex flex-1 items-center justify-center bg-black p-2 sm:p-4">
               <img
-                src={activePhoto.imageUrl}
+                src={getPhotoSrc(activePhoto)}
                 alt={activePhoto.title[language]}
                 referrerPolicy="no-referrer"
+                onError={() => handlePhotoError(activePhoto)}
                 className="max-h-[68vh] w-auto rounded-lg object-contain"
               />
               <button

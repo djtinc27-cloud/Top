@@ -33,11 +33,11 @@ export function LicenseModal({ isOpen, onClose, language }: LicenseModalProps) {
       role="dialog"
       aria-modal="true"
       aria-label={
-        language === 'ru'
-          ? 'Государственная лицензия Topex Texnikum'
-          : language === 'uz'
+        language === 'uz'
           ? 'Topex Texnikum davlat litsenziyasi'
-          : 'Topex Texnikum State License'
+          : language === 'de'
+          ? 'Staatliche Lizenz von Topex Texnikum'
+          : 'Государственная лицензия Topex Texnikum'
       }
       className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-4"
       onClick={onClose}
@@ -52,11 +52,11 @@ export function LicenseModal({ isOpen, onClose, language }: LicenseModalProps) {
               {activeDoc.title[language]}
             </h3>
             <p className="text-xs text-slate-500">
-              {language === 'ru'
-                ? 'Государственная лицензия подтверждена на все 8 направлений'
-                : language === 'uz'
+              {language === 'uz'
                 ? 'Barcha 8 ta yo‘nalish uchun davlat litsenziyasi tasdiqlangan'
-                : 'State license verified for all 8 programs'}
+                : language === 'de'
+                ? 'Staatliche Lizenz für alle 8 Fachrichtungen bestätigt'
+                : 'Государственная лицензия подтверждена на все 8 направлений'}
             </p>
           </div>
           <div className="flex shrink-0 items-center gap-2">
@@ -76,7 +76,7 @@ export function LicenseModal({ isOpen, onClose, language }: LicenseModalProps) {
             >
               <ExternalLink className="h-4 w-4" />
               <span className="hidden sm:inline">
-                {language === 'ru' ? 'Оригинал' : language === 'uz' ? 'Asl nusxa' : 'Original'}
+                {language === 'uz' ? 'Asl nusxa' : language === 'de' ? 'Original' : 'Оригинал'}
               </span>
             </a>
             <button
@@ -105,11 +105,11 @@ export function LicenseModal({ isOpen, onClose, language }: LicenseModalProps) {
                   : 'bg-white text-slate-700 hover:bg-slate-100'
               }`}
             >
-              {language === 'ru'
-                ? `Скан 0${idx + 1}`
-                : language === 'uz'
+              {language === 'uz'
                 ? `Skan 0${idx + 1}`
-                : `Scan 0${idx + 1}`}
+                : language === 'de'
+                ? `Scan 0${idx + 1}`
+                : `Скан 0${idx + 1}`}
             </button>
           ))}
         </div>
@@ -130,11 +130,11 @@ export function LicenseModal({ isOpen, onClose, language }: LicenseModalProps) {
           ) : (
             <div className="mx-auto max-w-md rounded-xl border border-slate-200 bg-white p-6 text-center">
               <p className="text-sm font-medium text-slate-900">
-                {language === 'ru'
-                  ? 'Не удалось загрузить предпросмотр изображения в текущем окне.'
-                  : language === 'uz'
+                {language === 'uz'
                   ? 'Hozirgi oynada rasmni yuklab bo‘lmadi.'
-                  : 'Preview image could not be loaded inside this dialog.'}
+                  : language === 'de'
+                  ? 'Die Vorschau konnte hier nicht geladen werden.'
+                  : 'Не удалось загрузить предпросмотр изображения в текущем окне.'}
               </p>
               <a
                 href={activeDoc.url}
@@ -143,11 +143,11 @@ export function LicenseModal({ isOpen, onClose, language }: LicenseModalProps) {
                 className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-[#1D4ED8] px-4 py-2 text-xs font-medium text-white hover:bg-[#1E40AF]"
               >
                 <span>
-                  {language === 'ru'
-                    ? 'Открыть скан на topextexnikum.uz'
-                    : language === 'uz'
+                  {language === 'uz'
                     ? 'topextexnikum.uz saytida ochish'
-                    : 'Open scan on topextexnikum.uz'}
+                    : language === 'de'
+                    ? 'Scan auf topextexnikum.uz öffnen'
+                    : 'Открыть скан на topextexnikum.uz'}
                 </span>
                 <ExternalLink className="h-3.5 w-3.5" />
               </a>

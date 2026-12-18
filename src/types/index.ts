@@ -1,4 +1,4 @@
-export type Language = 'ru' | 'uz' | 'en';
+export type Language = 'ru' | 'uz' | 'de';
 
 export type DirectionCategory = 'all' | 'it-design' | 'business-hospitality' | 'lab-bio';
 
@@ -7,18 +7,42 @@ export type GalleryCategory = 'all' | 'campuses' | 'classes-labs' | 'dorm-events
 export interface LocalizedText {
   ru: string;
   uz: string;
-  en: string;
+  de: string;
 }
 
 export interface Direction {
   id: string;
+  slug: string;
   code: string;
   category: Exclude<DirectionCategory, 'all'>;
   title: LocalizedText;
   summary: LocalizedText;
   outcome: LocalizedText;
   duration: LocalizedText;
+  examSubjects: LocalizedText;
+  studyFormat: LocalizedText;
+  modules: LocalizedText[];
+  careerPaths: LocalizedText[];
   image?: string;
+}
+
+export interface TeacherProfile {
+  id: string;
+  fullName: string;
+  roleTitle: string;
+  directionId: string;
+  experienceYears: number;
+  teachingLanguage: 'ru' | 'uz' | 'de' | 'ru-uz';
+  bio: string;
+  photoUrl?: string;
+  diplomaTitle?: string;
+  diplomaUrl?: string;
+  displayOrder: number;
+  published: boolean;
+  authorUid: string;
+  authorEmail: string;
+  createdAtMs: number;
+  updatedAtMs: number;
 }
 
 export interface PartnerLogo {
@@ -32,6 +56,7 @@ export interface GalleryPhoto {
   id: string;
   category: Exclude<GalleryCategory, 'all'>;
   imageUrl: string;
+  fallbackUrl?: string;
   title: LocalizedText;
   caption: LocalizedText;
   location: LocalizedText;
@@ -119,6 +144,7 @@ export interface ChatMessage {
 export interface AdminPermissions {
   isRoot: boolean;
   canManageNews: boolean;
+  canManageTeachers: boolean;
   canManageApplications: boolean;
   canManageAdmins: boolean;
 }
@@ -126,6 +152,7 @@ export interface AdminPermissions {
 export interface AdminRoleRecord {
   email: string;
   canManageNews: boolean;
+  canManageTeachers: boolean;
   canManageApplications: boolean;
   canManageAdmins: boolean;
   note: string;

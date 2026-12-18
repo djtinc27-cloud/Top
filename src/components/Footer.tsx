@@ -1,16 +1,28 @@
 import { BRAND_INFO, UI_COPY } from '@/src/data/topexData';
 import { SocialIcon } from '@/src/components/SocialIcons';
+import { buildHref, navigateToRoute } from '@/src/utils/router';
 import type { Language } from '@/src/types';
 
 interface FooterProps {
   language: Language;
+  onLanguageChange?: (lang: Language) => void;
 }
 
-export function Footer({ language }: FooterProps) {
+export function Footer({ language, onLanguageChange }: FooterProps) {
   const copy = UI_COPY[language].footer;
+  const nav = UI_COPY[language].nav;
+
+  const links = [
+    { path: '/programs', label: nav.programs },
+    { path: '/german-texnikum', label: nav.german },
+    { path: '/teachers', label: nav.teachers },
+    { path: '/campuses', label: nav.campuses },
+    { path: '/news', label: nav.news },
+    { path: '/apply', label: nav.cta },
+  ];
 
   return (
-    <footer className="bg-[#0F172A] text-slate-300">
+    <footer className="bg-[#0F172A] pb-20 text-slate-300 md:pb-0">
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
         <div className="grid grid-cols-1 gap-8 border-b border-slate-800 pb-10 sm:grid-cols-2 lg:grid-cols-4">
           <div>
@@ -20,24 +32,53 @@ export function Footer({ language }: FooterProps) {
                 ? 'Частный офлайн-техникум в Ташкенте с 2022 года. Диплом государственного образца.'
                 : language === 'uz'
                 ? '2022-yildan beri Toshkentdagi xususiy oflayn texnikum. Davlat namunasidagi diplom.'
-                : 'Private on-campus technical college in Tashkent since 2022. Accredited state diploma.'}
+                : 'Privates Präsenz-Technikum in Taschkent seit 2022. Staatlich anerkanntes Diplom.'}
             </p>
+            {onLanguageChange && (
+              <div className="mt-4 inline-flex items-center gap-1 rounded-lg border border-slate-800 bg-slate-900 p-1 text-xs">
+                {(['ru', 'uz', 'de'] as const).map((langOpt) => (
+                  <button
+                    key={langOpt}
+                    type="button"
+                    onClick={() => onLanguageChange(langOpt)}
+                    className={`rounded-md px-2.5 py-1 font-medium uppercase transition-colors ${
+                      language === langOpt
+                        ? 'bg-[#1D4ED8] text-white'
+                        : 'text-slate-400 hover:text-white'
+                    }`}
+                  >
+                    {langOpt}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
           <div>
             <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-              {language === 'ru' ? 'Филиалы' : language === 'uz' ? 'Filiallar' : 'Campuses'}
+              {language === 'ru' ? 'Разделы сайта' : language === 'uz' ? 'Bo‘limlar' : 'Navigation'}
             </h4>
             <ul className="mt-3 space-y-1.5 text-xs text-slate-300">
-              <li>Chilonzor: Cho‘ponota ko‘chasi, 39-uy</li>
-              <li>Sergeli: Yangi Sirg‘ali yo‘li, 49</li>
-              <li>Yunusobod: Bog‘ishamol ko‘chasi, 276</li>
+              {links.map((item) => (
+                <li key={item.path}>
+                  <a
+                    href={buildHref(item.path, language)}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      navigateToRoute(item.path, language);
+                    }}
+                    className="hover:text-white"
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              ))}
             </ul>
           </div>
 
           <div>
             <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-              {language === 'ru' ? 'Контакты' : language === 'uz' ? 'Aloqa' : 'Contacts'}
+              {language === 'ru' ? 'Контакты' : language === 'uz' ? 'Aloqa' : 'Kontakte'}
             </h4>
             <ul className="font-mono-num mt-3 space-y-1.5 text-xs text-slate-300">
               {BRAND_INFO.phones.map((p) => (
@@ -58,7 +99,7 @@ export function Footer({ language }: FooterProps) {
 
           <div>
             <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-              {language === 'ru' ? 'Сообщества' : language === 'uz' ? 'Ijtimoiy tarmoqlar' : 'Socials'}
+              {language === 'ru' ? 'Сообщества' : language === 'uz' ? 'Ijtimoiy tarmoqlar' : 'Kanäle'}
             </h4>
             <ul className="mt-3 space-y-2 text-xs">
               {BRAND_INFO.socials.map((soc) => (
