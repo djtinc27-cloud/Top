@@ -56,8 +56,22 @@ export function PhotoAlbumSection({ language }: PhotoAlbumSectionProps) {
 
   const activePhoto = lightboxIdx !== null ? filtered[lightboxIdx] : null;
 
+  // Dynamic grid math so EVERY row is 100% filled with ZERO orphan empty slots:
+  // - 'all' (10 items): 4-col grid -> items 0 & 1 span 2 cols (row 1 = 4/4), items 2..9 fill rows 2 & 3 (4/4 each).
+  //   On tablet (sm: 2-col): 10 items = 5 full rows of 2.
+  // - 3 items ('campuses' / 'dorm-events'): 3-col grid on md/lg = 1 full row of 3.
+  // - 4 items ('classes-labs'): 2-col on sm, 4-col on lg = 1 or 2 completely full rows.
+  const gridClass =
+    filter === 'all'
+      ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4'
+      : filtered.length === 4
+      ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4'
+      : filtered.length === 3
+      ? 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3'
+      : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3';
+
   return (
-    <section id="gallery" className="border-b border-slate-200 bg-[#F7F8FA] py-16 lg:py-20">
+    <section id="gallery" className="border-b border-slate-200 bg-[#F7F8FA] py-14 sm:py-16 lg:py-20">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <div>
@@ -96,48 +110,54 @@ export function PhotoAlbumSection({ language }: PhotoAlbumSectionProps) {
           </div>
         </div>
 
-        {/* Responsive 10-photo editorial grid */}
-        <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {/* Perfectly filled uniform-height responsive photo grid */}
+        <div className={`mt-8 grid gap-4 lg:mt-10 ${gridClass}`}>
           {filtered.map((photo, idx) => {
-            const isFeatured = filter === 'all' && idx === 0;
+            const isHeroWide = filter === 'all' && (idx === 0 || idx === 1);
             const failed = Boolean(failedIds[photo.id]);
             return (
               <button
                 key={photo.id}
                 type="button"
                 onClick={() => setLightboxIdx(idx)}
-                className={`group relative overflow-hidden rounded-xl border border-slate-200 bg-white text-left transition-colors hover:border-slate-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] ${
-                  isFeatured ? 'sm:col-span-2' : ''
+                className={`group flex h-full flex-col overflow-hidden rounded-xl border border-slate-200 bg-white text-left transition-colors hover:border-[#1D4ED8]/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] ${
+                  isHeroWide ? 'lg:col-span-2' : ''
                 }`}
               >
-                <div className={`w-full overflow-hidden bg-slate-100 ${isFeatured ? 'h-64 sm:h-72' : 'h-52'}`}>
+                <div
+                  className={`relative w-full overflow-hidden bg-slate-100 ${
+                    isHeroWide ? 'aspect-[16/10] lg:aspect-[16/8]' : 'aspect-[16/10]'
+                  }`}
+                >
                   {!failed ? (
                     <img
                       src={getPhotoSrc(photo)}
                       alt={photo.title[language]}
                       referrerPolicy="no-referrer"
                       onError={() => handlePhotoError(photo)}
-                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                     />
                   ) : (
-                    <div className="flex h-full items-center justify-center bg-slate-200 px-4 text-xs text-slate-600">
+                    <div className="flex h-full items-center justify-center bg-slate-200 px-4 text-center text-xs text-slate-600">
                       {photo.title[language]}
                     </div>
                   )}
                 </div>
 
-                <div className="p-4">
-                  <div className="flex items-center gap-2 text-xs text-slate-500">
-                    <span className="font-mono-num font-medium text-[#1D4ED8]">
+                <div className="flex flex-1 flex-col p-4">
+                  <div className="flex items-center gap-2 text-[11px] font-medium text-slate-500">
+                    <span className="font-mono-num text-[#1D4ED8]">
                       {String(idx + 1).padStart(2, '0')}
                     </span>
                     <span aria-hidden="true">·</span>
-                    <span>{photo.location[language]}</span>
+                    <span className="truncate">{photo.location[language]}</span>
                   </div>
-                  <h3 className="font-display mt-1 text-sm font-bold text-slate-950 sm:text-base">
+                  <h3 className="font-display mt-1 text-sm font-bold leading-snug text-slate-950">
                     {photo.title[language]}
                   </h3>
-                  <p className="mt-0.5 text-xs text-slate-600">{photo.caption[language]}</p>
+                  <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-600">
+                    {photo.caption[language]}
+                  </p>
                 </div>
               </button>
             );

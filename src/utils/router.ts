@@ -7,6 +7,8 @@ export type AppRoute =
   | { page: 'german' }
   | { page: 'news'; articleId?: string }
   | { page: 'teachers' }
+  | { page: 'teacher-detail'; teacherId: string }
+  | { page: 'licenses' }
   | { page: 'campuses' }
   | { page: 'apply' }
   | { page: 'admin' };
@@ -57,6 +59,12 @@ export function parseRoute(pathname: string): AppRoute {
     return { page: 'news', articleId: articleId || undefined };
   }
   if (clean === '/teachers') return { page: 'teachers' };
+  if (clean.startsWith('/teachers/')) {
+    const teacherId = decodeURIComponent(clean.slice('/teachers/'.length));
+    if (teacherId) return { page: 'teacher-detail', teacherId };
+    return { page: 'teachers' };
+  }
+  if (clean === '/licenses') return { page: 'licenses' };
   if (clean === '/campuses') return { page: 'campuses' };
   if (clean === '/apply') return { page: 'apply' };
   if (clean === '/admin' || clean === '/admin.html') return { page: 'admin' };

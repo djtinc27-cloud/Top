@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { CheckCircle2, AlertCircle } from 'lucide-react';
+import { AlertCircle, CheckCircle2, PhoneCall } from 'lucide-react';
 import { BRANCHES, BRAND_INFO, DIRECTIONS, UI_COPY } from '@/src/data/topexData';
 import { submitAdmissionApplication } from '@/src/services/firebase';
 import {
@@ -36,12 +36,10 @@ export function ApplicationForm({
   fullPage = false,
 }: ApplicationFormProps) {
   const copy = UI_COPY[language].form;
+  const nav = UI_COPY[language].nav;
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('+998');
   const [directionId, setDirectionId] = useState(preselectedDirectionId || DIRECTIONS[0].id);
-  const [studyLanguage, setStudyLanguage] = useState<'ru' | 'uz'>(
-    language === 'uz' ? 'uz' : 'ru'
-  );
   const [branchId, setBranchId] = useState<Branch['id']>(preselectedBranchId || 'chilonzor');
   const [consent, setConsent] = useState(true);
   const [honeypot, setHoneypot] = useState('');
@@ -112,6 +110,9 @@ export function ApplicationForm({
       return;
     }
 
+    // Call center clarifies final study language; send valid default to preserve Firestore rules
+    const defaultStudyLanguage: 'ru' | 'uz' = language === 'uz' ? 'uz' : 'ru';
+
     setSubmitting(true);
     try {
       const selectedDir = DIRECTIONS.find((d) => d.id === directionId);
@@ -127,7 +128,7 @@ export function ApplicationForm({
             fullName: cleanName,
             phone: normalizedPhone,
             directionTitle: selectedDir ? selectedDir.title.ru : directionId,
-            studyLanguage,
+            studyLanguage: defaultStudyLanguage,
             branchName: selectedBranch ? selectedBranch.name.ru : branchId,
             consent,
             website_url: honeypot,
@@ -153,7 +154,7 @@ export function ApplicationForm({
         fullName: cleanName,
         phone: normalizedPhone,
         directionId,
-        studyLanguage,
+        studyLanguage: defaultStudyLanguage,
         branchId,
         consent,
       });
@@ -165,10 +166,10 @@ export function ApplicationForm({
     } catch {
       setErrorMsg(
         language === 'uz'
-          ? `Arizani yuborib bo‘lmadi. Qo‘ng‘iroq qiling: ${BRAND_INFO.phones[0]}`
+          ? 'Arizani yuborib bo‘lmadi. Qayta urinib ko‘ring yoki «Qo‘ng‘iroq» tugmasini bosing.'
           : language === 'de'
-          ? `Senden fehlgeschlagen. Bitte rufen Sie an: ${BRAND_INFO.phones[0]}`
-          : `Не удалось отправить заявку. Позвоните: ${BRAND_INFO.phones[0]}`
+          ? 'Senden fehlgeschlagen. Bitte versuchen Sie es erneut oder nutzen Sie „Anrufen“.'
+          : 'Не удалось отправить заявку. Повторите попытку или нажмите кнопку «Позвонить».'
       );
     } finally {
       setSubmitting(false);
@@ -178,10 +179,12 @@ export function ApplicationForm({
   return (
     <section
       id="apply"
-      className={`border-b border-slate-200 bg-[#F7F8FA] ${fullPage ? 'py-12 lg:py-16' : 'py-16 lg:py-20'}`}
+      className={`border-b border-slate-200 bg-[#F7F8FA] ${
+        fullPage ? 'py-12 sm:py-16' : 'py-14 sm:py-16 lg:py-20'
+      }`}
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10">
           <div className="lg:col-span-5">
             {fullPage ? (
               <h1 className="font-display text-balance text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">
@@ -196,7 +199,7 @@ export function ApplicationForm({
               {copy.subtitle}
             </p>
 
-            <dl className="mt-8 space-y-4 border-t border-slate-200 pt-6 text-sm">
+            <dl className="mt-7 space-y-4 border-t border-slate-200 pt-6 text-sm">
               <div>
                 <dt className="text-xs font-medium text-slate-500">
                   {language === 'uz'
@@ -207,10 +210,10 @@ export function ApplicationForm({
                 </dt>
                 <dd className="mt-1 font-medium text-slate-900">
                   {language === 'uz'
-                    ? 'Matematika va ona tili (yozma, o‘zbek yoki rus tilida)'
+                    ? 'Matematika va ona tili (yozma)'
                     : language === 'de'
-                    ? 'Mathematik und Muttersprache (schriftlich, Usbekisch/Russisch)'
-                    : 'Математика и родной язык (письменно, на узб или рус)'}
+                    ? 'Mathematik und Muttersprache (schriftlich)'
+                    : 'Математика и родной язык (письменно)'}
                 </dd>
               </div>
               <div>
@@ -232,20 +235,19 @@ export function ApplicationForm({
               <div>
                 <dt className="text-xs font-medium text-slate-500">
                   {language === 'uz'
-                    ? 'Qabul komissiyasi telefonlari'
+                    ? 'Qabul komissiyasi'
                     : language === 'de'
-                    ? 'Telefonnummern der Zulassungsstelle'
-                    : 'Телефоны приёмной комиссии'}
+                    ? 'Zulassungsstelle'
+                    : 'Приёмная комиссия'}
                 </dt>
-                <dd className="font-mono-num mt-1 font-semibold text-slate-900">
-                  {BRAND_INFO.phones.map((p, idx) => (
-                    <span key={p}>
-                      <a href={`tel:${p.replace(/\s+/g, '')}`} className="hover:text-[#1D4ED8]">
-                        {p}
-                      </a>
-                      {idx === 0 && <span className="mx-2 text-slate-400">·</span>}
-                    </span>
-                  ))}
+                <dd className="mt-2">
+                  <a
+                    href={`tel:${BRAND_INFO.phones[0].replace(/\s+/g, '')}`}
+                    className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-900 transition-colors hover:border-[#1D4ED8] hover:text-[#1D4ED8]"
+                  >
+                    <PhoneCall className="h-4 w-4 text-[#1D4ED8]" aria-hidden="true" />
+                    <span>{nav.call}</span>
+                  </a>
                 </dd>
               </div>
             </dl>
@@ -360,28 +362,6 @@ export function ApplicationForm({
                           </option>
                         ))}
                       </select>
-                    </div>
-                  </div>
-
-                  <div>
-                    <span className="block text-xs font-semibold text-slate-700">
-                      {copy.languageLabel}
-                    </span>
-                    <div className="mt-2 flex gap-3">
-                      {(['ru', 'uz'] as const).map((langOpt) => (
-                        <button
-                          key={langOpt}
-                          type="button"
-                          onClick={() => setStudyLanguage(langOpt)}
-                          className={`min-h-[42px] flex-1 rounded-lg border px-4 py-2 text-sm font-medium transition-colors ${
-                            studyLanguage === langOpt
-                              ? 'border-[#1D4ED8] bg-[#1D4ED8]/5 text-[#1D4ED8]'
-                              : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
-                          }`}
-                        >
-                          {langOpt === 'ru' ? 'Русский' : 'O‘zbekcha'}
-                        </button>
-                      ))}
                     </div>
                   </div>
 

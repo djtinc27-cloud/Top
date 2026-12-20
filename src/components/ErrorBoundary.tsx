@@ -27,15 +27,23 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
             Произошла непредвиденная ошибка
           </h2>
           <p className="mt-2 text-sm text-slate-600">
-            Обновите страницу или свяжитесь с приёмной комиссией по номеру +998 55 588 44 77.
+            Обновите страницу или свяжитесь с приёмной комиссией.
           </p>
-          <button
-            type="button"
-            onClick={() => window.location.reload()}
-            className="mt-4 rounded-lg bg-[#1D4ED8] px-4 py-2 text-sm font-medium text-white hover:bg-[#1E40AF]"
-          >
-            Обновить страницу
-          </button>
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="rounded-lg bg-[#1D4ED8] px-4 py-2 text-sm font-medium text-white hover:bg-[#1E40AF]"
+            >
+              Обновить страницу
+            </button>
+            <a
+              href="tel:+998555884477"
+              className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-800 hover:bg-slate-50"
+            >
+              Позвонить
+            </a>
+          </div>
         </div>
       );
     }

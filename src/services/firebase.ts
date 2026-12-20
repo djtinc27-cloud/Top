@@ -39,6 +39,8 @@ import type {
   AdminPermissions,
   AdminRoleRecord,
   AdmissionApplication,
+  CertificateRecord,
+  CertificateType,
   NewsArticle,
   NewsCategory,
   TeacherProfile,
@@ -172,6 +174,9 @@ function mapTeacherDoc(
         : 5,
     teachingLanguage,
     bio: typeof data.bio === 'string' ? data.bio : '',
+    education: typeof data.education === 'string' ? data.education : '',
+    subjects: typeof data.subjects === 'string' ? data.subjects : '',
+    achievements: typeof data.achievements === 'string' ? data.achievements : '',
     photoUrl: typeof data.photoUrl === 'string' ? data.photoUrl : '',
     diplomaTitle: typeof data.diplomaTitle === 'string' ? data.diplomaTitle : '',
     diplomaUrl: typeof data.diplomaUrl === 'string' ? data.diplomaUrl : '',
@@ -179,6 +184,31 @@ function mapTeacherDoc(
       typeof data.displayOrder === 'number' && Number.isFinite(data.displayOrder)
         ? Math.max(0, Math.round(data.displayOrder))
         : 10,
+    published: typeof data.published === 'boolean' ? data.published : publishedFallback,
+    authorUid: typeof data.authorUid === 'string' ? data.authorUid : '',
+    authorEmail: typeof data.authorEmail === 'string' ? data.authorEmail : '',
+    createdAtMs: toMillis(data.createdAt),
+    updatedAtMs: toMillis(data.updatedAt),
+  };
+}
+
+function mapCertificateDoc(
+  id: string,
+  data: Record<string, unknown>,
+  publishedFallback: boolean
+): CertificateRecord {
+  const certType: CertificateType = data.type === 'teacher' ? 'teacher' : 'student';
+  return {
+    id,
+    title: typeof data.title === 'string' ? data.title : '',
+    recipientName: typeof data.recipientName === 'string' ? data.recipientName : '',
+    type: certType,
+    teacherId: typeof data.teacherId === 'string' ? data.teacherId : '',
+    teacherName: typeof data.teacherName === 'string' ? data.teacherName : '',
+    issuer: typeof data.issuer === 'string' ? data.issuer : '',
+    issueYear: typeof data.issueYear === 'string' ? data.issueYear : '',
+    description: typeof data.description === 'string' ? data.description : '',
+    imageUrl: typeof data.imageUrl === 'string' ? data.imageUrl : '',
     published: typeof data.published === 'boolean' ? data.published : publishedFallback,
     authorUid: typeof data.authorUid === 'string' ? data.authorUid : '',
     authorEmail: typeof data.authorEmail === 'string' ? data.authorEmail : '',
@@ -324,6 +354,18 @@ export async function fetchPublishedTeachers(maxCount = 50): Promise<TeacherProf
   }
 }
 
+export async function fetchPublishedTeacherById(teacherId: string): Promise<TeacherProfile | null> {
+  if (!teacherId || !/^[a-zA-Z0-9_-]{1,128}$/.test(teacherId)) return null;
+  const path = `teachers/${teacherId}`;
+  try {
+    const snap = await getDoc(doc(db, 'teachers', teacherId));
+    if (!snap.exists()) return null;
+    return mapTeacherDoc(snap.id, snap.data(), true);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.GET, path);
+  }
+}
+
 export async function fetchTeacherDrafts(): Promise<TeacherProfile[]> {
   const path = 'teacher_drafts';
   try {
@@ -346,6 +388,9 @@ export async function saveTeacherProfile(
     experienceYears: number;
     teachingLanguage: 'ru' | 'uz' | 'de' | 'ru-uz';
     bio: string;
+    education?: string;
+    subjects?: string;
+    achievements?: string;
     photoUrl: string;
     diplomaTitle: string;
     diplomaUrl: string;
@@ -371,6 +416,9 @@ export async function saveTeacherProfile(
     experienceYears: Math.min(60, Math.max(0, Math.round(Number(payload.experienceYears) || 0))),
     teachingLanguage: payload.teachingLanguage,
     bio: sanitizePlainText(payload.bio, BLUEPRINT_LIMITS.teacherBioMax),
+    education: sanitizeSingleLine(payload.education || '', BLUEPRINT_LIMITS.teacherEducationMax),
+    subjects: sanitizeSingleLine(payload.subjects || '', BLUEPRINT_LIMITS.teacherSubjectsMax),
+    achievements: sanitizePlainText(payload.achievements || '', BLUEPRINT_LIMITS.teacherAchievementsMax),
     photoUrl: payload.photoUrl.trim().slice(0, BLUEPRINT_LIMITS.newsImageUrlMax),
     diplomaTitle: sanitizeSingleLine(payload.diplomaTitle, BLUEPRINT_LIMITS.teacherDiplomaTitleMax),
     diplomaUrl: payload.diplomaUrl.trim().slice(0, BLUEPRINT_LIMITS.newsImageUrlMax),
@@ -410,6 +458,116 @@ export async function saveTeacherProfile(
 
 export async function deleteTeacherProfile(id: string, isPublished: boolean): Promise<void> {
   const colName = isPublished ? 'teachers' : 'teacher_drafts';
+  try {
+    await deleteDoc(doc(db, colName, id));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, `${colName}/${id}`);
+  }
+}
+
+// ============================================================
+// Student & Teacher Certificates CRUD
+// ============================================================
+
+export async function fetchPublishedCertificates(maxCount = 50): Promise<CertificateRecord[]> {
+  const safeLimit = Math.min(Math.max(1, maxCount), 50);
+  const path = 'certificates';
+  try {
+    const q = query(collection(db, path), orderBy('createdAt', 'desc'), limit(safeLimit));
+    const snapshot = await getDocs(q);
+    return snapshot.docs.map((d) => mapCertificateDoc(d.id, d.data(), true));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, path);
+  }
+}
+
+export async function fetchCertificateDrafts(): Promise<CertificateRecord[]> {
+  const path = 'certificate_drafts';
+  try {
+    const q = query(collection(db, path), orderBy('createdAt', 'desc'), limit(50));
+    const snapshot = await getDocs(q);
+    return snapshot.docs.map((d) => mapCertificateDoc(d.id, d.data(), false));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, path);
+  }
+}
+
+export async function saveCertificate(
+  user: User,
+  payload: {
+    id?: string;
+    wasPublished?: boolean;
+    title: string;
+    recipientName: string;
+    type: CertificateType;
+    teacherId?: string;
+    teacherName?: string;
+    issuer: string;
+    issueYear: string;
+    description?: string;
+    imageUrl: string;
+    published: boolean;
+  }
+): Promise<string> {
+  if (!user.emailVerified || !user.email) {
+    throw new Error('Доступ запрещён: требуется подтверждённый email администратора.');
+  }
+
+  const targetCollection = payload.published ? 'certificates' : 'certificate_drafts';
+  const prevCollection = payload.wasPublished ? 'certificates' : 'certificate_drafts';
+  const docId =
+    payload.id && /^[a-zA-Z0-9_-]{1,128}$/.test(payload.id)
+      ? payload.id
+      : generateSafeDocId('cert');
+
+  const cleanPayload = {
+    title: sanitizeSingleLine(payload.title, BLUEPRINT_LIMITS.certTitleMax),
+    recipientName: sanitizeSingleLine(payload.recipientName, BLUEPRINT_LIMITS.certRecipientMax),
+    type: payload.type,
+    teacherId: payload.type === 'teacher' ? sanitizeSingleLine(payload.teacherId || '', 128) : '',
+    teacherName:
+      payload.type === 'teacher'
+        ? sanitizeSingleLine(payload.teacherName || '', BLUEPRINT_LIMITS.certRecipientMax)
+        : '',
+    issuer: sanitizeSingleLine(payload.issuer, BLUEPRINT_LIMITS.certIssuerMax),
+    issueYear: sanitizeSingleLine(payload.issueYear, BLUEPRINT_LIMITS.certYearMax),
+    description: sanitizePlainText(payload.description || '', BLUEPRINT_LIMITS.certDescriptionMax),
+    imageUrl: payload.imageUrl.trim().slice(0, BLUEPRINT_LIMITS.newsImageUrlMax),
+    published: payload.published,
+  };
+
+  const isUpdateInSameCollection = Boolean(payload.id) && targetCollection === prevCollection;
+
+  try {
+    if (isUpdateInSameCollection) {
+      await updateDoc(doc(db, targetCollection, docId), {
+        ...cleanPayload,
+        updatedAt: serverTimestamp(),
+      });
+    } else {
+      await setDoc(doc(db, targetCollection, docId), {
+        ...cleanPayload,
+        authorUid: user.uid,
+        authorEmail: user.email!,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+      if (payload.id && prevCollection !== targetCollection) {
+        await deleteDoc(doc(db, prevCollection, docId));
+      }
+    }
+    return docId;
+  } catch (error) {
+    handleFirestoreError(
+      error,
+      isUpdateInSameCollection ? OperationType.UPDATE : OperationType.CREATE,
+      `${targetCollection}/${docId}`
+    );
+  }
+}
+
+export async function deleteCertificate(id: string, isPublished: boolean): Promise<void> {
+  const colName = isPublished ? 'certificates' : 'certificate_drafts';
   try {
     await deleteDoc(doc(db, colName, id));
   } catch (error) {

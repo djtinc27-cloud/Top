@@ -85,20 +85,58 @@ function getPageMeta(
     };
   }
 
+  if (route.page === 'teacher-detail') {
+    return {
+      title: articleTitle
+        ? `${articleTitle} — Topex Texnikum`
+        : lang === 'uz'
+        ? 'Ustoz profili — Topex Texnikum'
+        : lang === 'de'
+        ? 'Profil der Lehrkraft — Topex Texnikum'
+        : 'Профиль преподавателя — Topex Texnikum',
+      description:
+        articleSummary ||
+        (lang === 'uz'
+          ? 'Topex Texnikum amaliyotchi o‘qituvchisining tajribasi, diplomi va sertifikatlari.'
+          : lang === 'de'
+          ? 'Erfahrung, Qualifikation und Zertifikate der Lehrkraft am Topex Texnikum.'
+          : 'Биография, образование, модули и подтверждённые сертификаты преподавателя Topex Texnikum.'),
+      canonicalPath: `/teachers/${route.teacherId}`,
+    };
+  }
+
+  if (route.page === 'licenses') {
+    return {
+      title:
+        lang === 'uz'
+          ? 'Litsenziyalar va sertifikatlar — Topex Texnikum'
+          : lang === 'de'
+          ? 'Lizenzen & Zertifikate — Topex Texnikum'
+          : 'Лицензии и сертификаты — Topex Texnikum',
+      description:
+        lang === 'uz'
+          ? '8 ta yo‘nalish bo‘yicha davlat litsenziyasi hamda o‘quvchilar va ustozlar sertifikatlari.'
+          : lang === 'de'
+          ? 'Staatliche Lizenzen für 8 Programme sowie Zertifikate von Studierenden und Lehrkräften.'
+          : 'Государственная лицензия на 8 направлений, сертификаты учеников и преподавателей Topex Texnikum.',
+      canonicalPath: '/licenses',
+    };
+  }
+
   if (route.page === 'campuses') {
     return {
       title:
         lang === 'uz'
-          ? 'Toshkentdagi 4 ta filial va davlat litsenziyalari — Topex Texnikum'
+          ? 'Toshkentdagi 4 ta filial — Topex Texnikum'
           : lang === 'de'
-          ? '4 Standorte in Taschkent & Lizenzen — Topex Texnikum'
-          : '4 филиала в Ташкенте и государственные лицензии — Topex Texnikum',
+          ? '4 Standorte in Taschkent — Topex Texnikum'
+          : '4 филиала в Ташкенте — Topex Texnikum',
       description:
         lang === 'uz'
           ? 'Chilonzor (bosh filial), Sergeli, Yunusobod (Bog‘ishamol 276) va Germaniya texnikumi manzillari.'
           : lang === 'de'
           ? 'Adressen und Karten aller 4 Standorte: Chilonzor, Sergeli, Yunusabad und Deutsches Technikum.'
-          : 'Адреса, координаты, карта и 4 скана государственной лицензии по 4 локациям Ташкента.',
+          : 'Адреса и интерактивная карта по 4 локациям Topex Texnikum в Ташкенте.',
       canonicalPath: '/campuses',
     };
   }

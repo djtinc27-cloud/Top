@@ -24,7 +24,6 @@ export function MidPageCta({ language, preselectedDirectionId }: MidPageCtaProps
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('+998');
   const [directionId, setDirectionId] = useState(preselectedDirectionId || DIRECTIONS[0].id);
-  const [studyLanguage, setStudyLanguage] = useState<'ru' | 'uz'>(language === 'uz' ? 'uz' : 'ru');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
@@ -53,9 +52,18 @@ export function MidPageCta({ language, preselectedDirectionId }: MidPageCtaProps
 
     const normPhone = normalizeUzPhone(phone);
     if (!isValidUzPhone(normPhone)) {
-      setError('+998901234567');
+      setError(
+        language === 'uz'
+          ? 'Raqamni +998901234567 formatida kiriting.'
+          : language === 'de'
+          ? 'Format: +998901234567'
+          : 'Введите номер в формате +998901234567.'
+      );
       return;
     }
+
+    // Call center clarifies study language; send valid default to preserve Firestore rules
+    const defaultStudyLanguage: 'ru' | 'uz' = language === 'uz' ? 'uz' : 'ru';
 
     setSubmitting(true);
     try {
@@ -68,7 +76,7 @@ export function MidPageCta({ language, preselectedDirectionId }: MidPageCtaProps
             fullName: cleanName,
             phone: normPhone,
             directionTitle: selectedDir ? selectedDir.title.ru : directionId,
-            studyLanguage,
+            studyLanguage: defaultStudyLanguage,
             branchName: 'Чиланзар (Главный)',
             consent: true,
             website_url: '',
@@ -82,7 +90,7 @@ export function MidPageCta({ language, preselectedDirectionId }: MidPageCtaProps
         fullName: cleanName,
         phone: normPhone,
         directionId,
-        studyLanguage,
+        studyLanguage: defaultStudyLanguage,
         branchId: 'chilonzor',
         consent: true,
       });
@@ -92,7 +100,13 @@ export function MidPageCta({ language, preselectedDirectionId }: MidPageCtaProps
       setName('');
       setPhone('+998');
     } catch {
-      setError(BRAND_INFO.phones[0]);
+      setError(
+        language === 'uz'
+          ? 'Yuborib bo‘lmadi. «Qo‘ng‘iroq» tugmasidan foydalaning.'
+          : language === 'de'
+          ? 'Senden fehlgeschlagen. Bitte nutzen Sie „Anrufen“.'
+          : 'Не удалось отправить заявку. Нажмите «Позвонить».'
+      );
     } finally {
       setSubmitting(false);
     }
@@ -110,15 +124,14 @@ export function MidPageCta({ language, preselectedDirectionId }: MidPageCtaProps
               {copy.title}
             </h2>
             <p className="mt-2.5 text-sm leading-relaxed text-slate-300">{copy.subtitle}</p>
-            <div className="mt-5 flex flex-wrap items-center gap-3">
+            <div className="mt-5">
               <a
                 href={`tel:${BRAND_INFO.phones[0].replace(/\s+/g, '')}`}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-slate-700 bg-slate-800 px-4 py-2 text-sm font-semibold text-white transition-colors hover:border-amber-400 hover:text-amber-300"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-slate-700 bg-slate-800 px-5 py-2 text-sm font-semibold text-white transition-colors hover:border-amber-400 hover:text-amber-300"
               >
                 <PhoneCall className="h-4 w-4 text-amber-400" aria-hidden="true" />
-                <span className="font-mono-num">{BRAND_INFO.phones[0]}</span>
+                <span>{copy.callBtn}</span>
               </a>
-              <span className="text-xs text-slate-400">{copy.callBtn}</span>
             </div>
           </div>
 
@@ -151,7 +164,7 @@ export function MidPageCta({ language, preselectedDirectionId }: MidPageCtaProps
                   <select
                     value={directionId}
                     onChange={(e) => setDirectionId(e.target.value)}
-                    className="min-h-[44px] rounded-lg border border-slate-700 bg-slate-950 px-3 text-sm text-white focus:border-[#1D4ED8] focus:outline-none"
+                    className="sm:col-span-2 min-h-[44px] rounded-lg border border-slate-700 bg-slate-950 px-3.5 text-sm text-white focus:border-[#1D4ED8] focus:outline-none"
                   >
                     {DIRECTIONS.map((d) => (
                       <option key={d.id} value={d.id}>
@@ -159,22 +172,6 @@ export function MidPageCta({ language, preselectedDirectionId }: MidPageCtaProps
                       </option>
                     ))}
                   </select>
-                  <div className="flex gap-2">
-                    {(['ru', 'uz'] as const).map((opt) => (
-                      <button
-                        key={opt}
-                        type="button"
-                        onClick={() => setStudyLanguage(opt)}
-                        className={`min-h-[44px] flex-1 rounded-lg border text-xs font-semibold uppercase transition-colors ${
-                          studyLanguage === opt
-                            ? 'border-amber-400 bg-amber-400/15 text-amber-300'
-                            : 'border-slate-700 bg-slate-950 text-slate-300 hover:border-slate-500'
-                        }`}
-                      >
-                        {opt === 'ru' ? 'RUS' : 'O‘ZB'}
-                      </button>
-                    ))}
-                  </div>
 
                   {error && (
                     <p className="sm:col-span-2 text-xs font-medium text-amber-300">{error}</p>

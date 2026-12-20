@@ -1,3 +1,4 @@
+import { PhoneCall } from 'lucide-react';
 import { BRAND_INFO, UI_COPY } from '@/src/data/topexData';
 import { SocialIcon } from '@/src/components/SocialIcons';
 import { buildHref, navigateToRoute } from '@/src/utils/router';
@@ -16,6 +17,7 @@ export function Footer({ language, onLanguageChange }: FooterProps) {
     { path: '/programs', label: nav.programs },
     { path: '/german-texnikum', label: nav.german },
     { path: '/teachers', label: nav.teachers },
+    { path: '/licenses', label: nav.licenses },
     { path: '/campuses', label: nav.campuses },
     { path: '/news', label: nav.news },
     { path: '/apply', label: nav.cta },
@@ -67,7 +69,7 @@ export function Footer({ language, onLanguageChange }: FooterProps) {
                       e.preventDefault();
                       navigateToRoute(item.path, language);
                     }}
-                    className="hover:text-white"
+                    className="transition-colors hover:text-white"
                   >
                     {item.label}
                   </a>
@@ -80,21 +82,21 @@ export function Footer({ language, onLanguageChange }: FooterProps) {
             <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
               {language === 'ru' ? 'Контакты' : language === 'uz' ? 'Aloqa' : 'Kontakte'}
             </h4>
-            <ul className="font-mono-num mt-3 space-y-1.5 text-xs text-slate-300">
-              {BRAND_INFO.phones.map((p) => (
-                <li key={p}>
-                  <a href={`tel:${p.replace(/\s+/g, '')}`} className="hover:text-white">
-                    {p}
-                  </a>
-                </li>
-              ))}
-              <li className="font-sans">
-                <a href={`mailto:${BRAND_INFO.email}`} className="hover:text-white">
+            <div className="mt-3 space-y-2.5 text-xs text-slate-300">
+              <a
+                href={`tel:${BRAND_INFO.phones[0].replace(/\s+/g, '')}`}
+                className="inline-flex min-h-[38px] items-center gap-2 rounded-lg border border-slate-700 bg-slate-900 px-3.5 py-2 font-semibold text-white transition-colors hover:border-blue-400 hover:text-blue-200"
+              >
+                <PhoneCall className="h-3.5 w-3.5 text-blue-400" aria-hidden="true" />
+                <span>{nav.call}</span>
+              </a>
+              <p>
+                <a href={`mailto:${BRAND_INFO.email}`} className="transition-colors hover:text-white">
                   {BRAND_INFO.email}
                 </a>
-              </li>
-              <li>{BRAND_INFO.schedule}</li>
-            </ul>
+              </p>
+              <p className="text-slate-400">{BRAND_INFO.schedule}</p>
+            </div>
           </div>
 
           <div>

@@ -16,8 +16,20 @@ export const BLUEPRINT_LIMITS = {
   teacherRoleMin: 2,
   teacherRoleMax: 120,
   teacherBioMin: 10,
-  teacherBioMax: 800,
+  teacherBioMax: 2000,
+  teacherEducationMax: 300,
+  teacherSubjectsMax: 400,
+  teacherAchievementsMax: 800,
   teacherDiplomaTitleMax: 160,
+  certTitleMin: 3,
+  certTitleMax: 160,
+  certRecipientMin: 2,
+  certRecipientMax: 120,
+  certIssuerMin: 2,
+  certIssuerMax: 140,
+  certYearMin: 4,
+  certYearMax: 10,
+  certDescriptionMax: 500,
   roleNoteMax: 160,
   appNameMin: 2,
   appNameMax: 100,
@@ -174,6 +186,56 @@ export function validateTeacherInput(input: {
 
   if (input.diplomaUrl.trim() && !isValidHttpsUrl(input.diplomaUrl.trim())) {
     return 'URL диплома/сертификата должен начинаться с https:// (до 500 символов).';
+  }
+
+  return null;
+}
+
+export function validateCertificateInput(input: {
+  title: string;
+  recipientName: string;
+  type: string;
+  issuer: string;
+  issueYear: string;
+  description: string;
+  imageUrl: string;
+}): string | null {
+  const title = sanitizeSingleLine(input.title, BLUEPRINT_LIMITS.certTitleMax + 1);
+  if (title.length < BLUEPRINT_LIMITS.certTitleMin || title.length > BLUEPRINT_LIMITS.certTitleMax) {
+    return `Название сертификата должно содержать от ${BLUEPRINT_LIMITS.certTitleMin} до ${BLUEPRINT_LIMITS.certTitleMax} символов.`;
+  }
+
+  const recipient = sanitizeSingleLine(input.recipientName, BLUEPRINT_LIMITS.certRecipientMax + 1);
+  if (
+    recipient.length < BLUEPRINT_LIMITS.certRecipientMin ||
+    recipient.length > BLUEPRINT_LIMITS.certRecipientMax
+  ) {
+    return `Имя получателя должно содержать от ${BLUEPRINT_LIMITS.certRecipientMin} до ${BLUEPRINT_LIMITS.certRecipientMax} символов.`;
+  }
+
+  if (input.type !== 'student' && input.type !== 'teacher') {
+    return 'Выберите тип сертификата (ученик или преподаватель).';
+  }
+
+  const issuer = sanitizeSingleLine(input.issuer, BLUEPRINT_LIMITS.certIssuerMax + 1);
+  if (
+    issuer.length < BLUEPRINT_LIMITS.certIssuerMin ||
+    issuer.length > BLUEPRINT_LIMITS.certIssuerMax
+  ) {
+    return `Организация, выдавшая документ, должна содержать от ${BLUEPRINT_LIMITS.certIssuerMin} до ${BLUEPRINT_LIMITS.certIssuerMax} символов.`;
+  }
+
+  const year = sanitizeSingleLine(input.issueYear, BLUEPRINT_LIMITS.certYearMax + 1);
+  if (year.length < BLUEPRINT_LIMITS.certYearMin || year.length > BLUEPRINT_LIMITS.certYearMax) {
+    return 'Укажите год выдачи (например, 2025).';
+  }
+
+  if (input.description.trim().length > BLUEPRINT_LIMITS.certDescriptionMax) {
+    return `Описание не должно превышать ${BLUEPRINT_LIMITS.certDescriptionMax} символов.`;
+  }
+
+  if (input.imageUrl.trim() && !isValidHttpsUrl(input.imageUrl.trim())) {
+    return 'Ссылка на скан должна начинаться с https:// (до 500 символов).';
   }
 
   return null;

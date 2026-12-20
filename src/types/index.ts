@@ -10,6 +10,20 @@ export interface LocalizedText {
   de: string;
 }
 
+export interface StudyProcessStep {
+  phase: LocalizedText;
+  title: LocalizedText;
+  detail: LocalizedText;
+}
+
+export interface DirectionStudyProcess {
+  rhythm: LocalizedText;
+  schedule: LocalizedText;
+  steps: StudyProcessStep[];
+  tools: LocalizedText[];
+  internship: LocalizedText;
+}
+
 export interface Direction {
   id: string;
   slug: string;
@@ -23,6 +37,7 @@ export interface Direction {
   studyFormat: LocalizedText;
   modules: LocalizedText[];
   careerPaths: LocalizedText[];
+  studyProcess: DirectionStudyProcess;
   image?: string;
 }
 
@@ -34,10 +49,33 @@ export interface TeacherProfile {
   experienceYears: number;
   teachingLanguage: 'ru' | 'uz' | 'de' | 'ru-uz';
   bio: string;
+  education?: string;
+  subjects?: string;
+  achievements?: string;
   photoUrl?: string;
   diplomaTitle?: string;
   diplomaUrl?: string;
   displayOrder: number;
+  published: boolean;
+  authorUid: string;
+  authorEmail: string;
+  createdAtMs: number;
+  updatedAtMs: number;
+}
+
+export type CertificateType = 'student' | 'teacher';
+
+export interface CertificateRecord {
+  id: string;
+  title: string;
+  recipientName: string;
+  type: CertificateType;
+  teacherId?: string;
+  teacherName?: string;
+  issuer: string;
+  issueYear: string;
+  description?: string;
+  imageUrl?: string;
   published: boolean;
   authorUid: string;
   authorEmail: string;

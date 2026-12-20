@@ -1,26 +1,26 @@
 import { useState } from 'react';
-import { ArrowRight, MessageSquare, PhoneCall } from 'lucide-react';
+import { ArrowRight, Compass, PhoneCall } from 'lucide-react';
 import { BRAND_INFO, CAMPUS_IMAGES, UI_COPY } from '@/src/data/topexData';
+import { navigateToRoute } from '@/src/utils/router';
 import type { Language } from '@/src/types';
 
 interface HeroSectionProps {
   language: Language;
-  onOpenAiChat: () => void;
 }
 
-export function HeroSection({ language, onOpenAiChat }: HeroSectionProps) {
+export function HeroSection({ language }: HeroSectionProps) {
   const [imgFailed, setImgFailed] = useState(false);
   const copy = UI_COPY[language].hero;
 
   return (
     <section id="top" className="border-b border-slate-200 bg-white">
-      <div className="mx-auto max-w-6xl px-4 pb-12 pt-8 sm:px-6 sm:pt-12 lg:pb-16 lg:pt-14">
+      <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12 lg:py-16">
         <div className="grid grid-cols-1 items-stretch gap-8 lg:grid-cols-12 lg:gap-10">
           <div className="flex flex-col justify-center lg:col-span-6">
-            <p className="text-xs font-medium tracking-wide text-slate-500">
+            <p className="text-xs font-semibold tracking-wide text-[#1D4ED8]">
               {copy.kicker}
             </p>
-            <h1 className="font-display text-balance mt-3 text-3xl font-bold leading-[1.12] tracking-tight text-slate-950 sm:text-4xl lg:text-[3.05rem]">
+            <h1 className="font-display text-balance mt-3 text-3xl font-bold leading-[1.1] tracking-tight text-slate-950 sm:text-4xl lg:text-[3.05rem]">
               {copy.title}
             </h1>
             <p className="mt-4 max-w-xl text-base leading-relaxed text-slate-600 sm:mt-5 sm:text-lg">
@@ -30,7 +30,7 @@ export function HeroSection({ language, onOpenAiChat }: HeroSectionProps) {
             <div className="mt-7 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:flex-wrap sm:items-center">
               <a
                 href="#apply"
-                className="inline-flex min-h-[46px] shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-[#1D4ED8] px-5 py-2.5 text-sm font-medium text-white transition-colors duration-150 hover:bg-[#1E40AF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8]"
+                className="inline-flex min-h-[48px] shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-[#1D4ED8] px-6 py-2.5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#1E40AF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8]"
               >
                 <span>{copy.primaryCta}</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -38,25 +38,25 @@ export function HeroSection({ language, onOpenAiChat }: HeroSectionProps) {
 
               <a
                 href={`tel:${BRAND_INFO.phones[0].replace(/\s+/g, '')}`}
-                className="inline-flex min-h-[46px] shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-900 transition-colors duration-150 hover:border-[#1D4ED8] hover:text-[#1D4ED8]"
+                className="inline-flex min-h-[48px] shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-900 transition-colors duration-150 hover:border-[#1D4ED8] hover:text-[#1D4ED8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8]"
               >
                 <PhoneCall className="h-4 w-4 text-[#1D4ED8]" aria-hidden="true" />
-                <span className="font-mono-num">{copy.callCta}</span>
+                <span>{copy.callCta}</span>
               </a>
 
               <button
                 type="button"
-                onClick={onOpenAiChat}
-                className="inline-flex min-h-[46px] shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-800 transition-colors duration-150 hover:border-slate-400 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8]"
+                onClick={() => navigateToRoute('/programs', language)}
+                className="inline-flex min-h-[48px] shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-slate-200 bg-slate-50 px-5 py-2.5 text-sm font-medium text-slate-800 transition-colors duration-150 hover:border-slate-300 hover:bg-slate-100"
               >
-                <MessageSquare className="h-4 w-4 text-[#1D4ED8]" aria-hidden="true" />
+                <Compass className="h-4 w-4 text-slate-600" aria-hidden="true" />
                 <span>{copy.secondaryCta}</span>
               </button>
             </div>
           </div>
 
           <div className="lg:col-span-6">
-            <div className="relative h-64 overflow-hidden rounded-xl border border-slate-200 bg-slate-100 sm:h-80 lg:h-full lg:min-h-[380px]">
+            <div className="relative h-64 overflow-hidden rounded-xl border border-slate-200 bg-slate-100 sm:h-80 lg:h-full lg:min-h-[390px]">
               {!imgFailed ? (
                 <img
                   src={CAMPUS_IMAGES.hero}
@@ -79,7 +79,7 @@ export function HeroSection({ language, onOpenAiChat }: HeroSectionProps) {
                   </span>
                 </div>
               )}
-              <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/75 via-slate-950/25 to-transparent px-5 pb-4 pt-12">
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/80 via-slate-950/30 to-transparent px-5 pb-4 pt-12">
                 <p className="text-xs font-medium text-slate-100">
                   {language === 'uz'
                     ? 'Chilonzor · Sergeli · Yunusobod · Germaniya texnikumi (Bog‘ishamol, 276)'
@@ -92,10 +92,10 @@ export function HeroSection({ language, onOpenAiChat }: HeroSectionProps) {
           </div>
         </div>
 
-        {/* Full-width 4-column proof strip below the hero split */}
+        {/* Full-width 4-column proof strip */}
         <div className="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-slate-200 bg-slate-200 sm:mt-10 lg:grid-cols-4">
           {copy.stats.map((stat) => (
-            <div key={stat.label} className="bg-white px-4 py-4 sm:px-5 sm:py-5">
+            <div key={stat.label} className="bg-white px-4 py-4 sm:px-6 sm:py-5">
               <div className="font-display tabular-nums text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">
                 {stat.value}
               </div>

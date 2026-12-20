@@ -110,8 +110,23 @@
         "bio": {
           "type": "string",
           "minLength": 10,
+          "maxLength": 2000,
+          "description": "Full biography, background, and teaching philosophy."
+        },
+        "education": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Academic education and qualifications."
+        },
+        "subjects": {
+          "type": "string",
+          "maxLength": 400,
+          "description": "Comma-separated list of subjects or courses taught."
+        },
+        "achievements": {
+          "type": "string",
           "maxLength": 800,
-          "description": "Concise biography, achievements, and practical background."
+          "description": "Notable projects, olympiad results, or awards."
         },
         "photoUrl": {
           "type": "string",
@@ -167,6 +182,39 @@
         "teachingLanguage",
         "bio",
         "displayOrder",
+        "published",
+        "authorUid",
+        "authorEmail",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Certificate": {
+      "title": "Certificate",
+      "description": "Verified student or teacher certificate linked optionally to a teacher profile.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "recipientName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "type": { "type": "string", "enum": ["student", "teacher"] },
+        "teacherId": { "type": "string", "maxLength": 128 },
+        "teacherName": { "type": "string", "maxLength": 120 },
+        "issuer": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "issueYear": { "type": "string", "minLength": 4, "maxLength": 10 },
+        "description": { "type": "string", "maxLength": 500 },
+        "imageUrl": { "type": "string", "maxLength": 500, "pattern": "^$|^https://.+" },
+        "published": { "type": "boolean" },
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "authorEmail": { "type": "string", "minLength": 5, "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "title",
+        "recipientName",
+        "type",
+        "issuer",
+        "issueYear",
         "published",
         "authorUid",
         "authorEmail",
@@ -311,6 +359,14 @@
     "/teacher_drafts/{teacherId}": {
       "schema": { "$ref": "#/entities/TeacherProfile" },
       "description": "Unpublished teacher profiles restricted to admins with canManageTeachers."
+    },
+    "/certificates/{certId}": {
+      "schema": { "$ref": "#/entities/Certificate" },
+      "description": "Publicly readable student and teacher certificates (bounded list <= 50; writes require canManageTeachers)."
+    },
+    "/certificate_drafts/{certId}": {
+      "schema": { "$ref": "#/entities/Certificate" },
+      "description": "Unpublished certificates restricted to admins with canManageTeachers."
     },
     "/applications/{applicationId}": {
       "schema": { "$ref": "#/entities/AdmissionApplication" },

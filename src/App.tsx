@@ -2,16 +2,17 @@ import { useCallback, useEffect, useState } from 'react';
 import { Header } from '@/src/components/Header';
 import { HeroSection } from '@/src/components/HeroSection';
 import { PartnerMarquee } from '@/src/components/PartnerMarquee';
+import { NewsSection } from '@/src/components/NewsSection';
 import { AdvantagesSection } from '@/src/components/AdvantagesSection';
-import { OutcomesSection } from '@/src/components/OutcomesSection';
 import { DirectionsSection } from '@/src/components/DirectionsSection';
+import { OutcomesSection } from '@/src/components/OutcomesSection';
 import { MidPageCta } from '@/src/components/MidPageCta';
 import { RoadmapSection } from '@/src/components/RoadmapSection';
+import { TeachersSection, TeacherDetailPage } from '@/src/components/TeachersSection';
+import { LicensesCertificatesSection } from '@/src/components/LicensesCertificatesSection';
 import { PhotoAlbumSection } from '@/src/components/PhotoAlbumSection';
-import { TeachersSection } from '@/src/components/TeachersSection';
 import { AdmissionsSection } from '@/src/components/AdmissionsSection';
 import { BranchesSection } from '@/src/components/BranchesSection';
-import { NewsSection } from '@/src/components/NewsSection';
 import { ConsultationStrip } from '@/src/components/ConsultationStrip';
 import { ApplicationForm } from '@/src/components/ApplicationForm';
 import { ProgramsCatalogPage, ProgramDetailPage } from '@/src/components/ProgramPages';
@@ -44,7 +45,13 @@ export default function App() {
   const [selectedBranchId, setSelectedBranchId] = useState<Branch['id'] | undefined>(undefined);
   const [newsRefresh, setNewsRefresh] = useState(0);
   const [teachersRefresh, setTeachersRefresh] = useState(0);
+  const [certificatesRefresh, setCertificatesRefresh] = useState(0);
   const [dynamicNewsMeta, setDynamicNewsMeta] = useState<{
+    id: string;
+    title: string;
+    summary: string;
+  } | null>(null);
+  const [dynamicTeacherMeta, setDynamicTeacherMeta] = useState<{
     id: string;
     title: string;
     summary: string;
@@ -73,12 +80,14 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    const newsMeta =
+    const meta =
       route.page === 'news' && route.articleId && dynamicNewsMeta?.id === route.articleId
         ? dynamicNewsMeta
+        : route.page === 'teacher-detail' && dynamicTeacherMeta?.id === route.teacherId
+        ? dynamicTeacherMeta
         : null;
-    applyPageSeo(route, language, newsMeta?.title, newsMeta?.summary);
-  }, [route, language, dynamicNewsMeta]);
+    applyPageSeo(route, language, meta?.title, meta?.summary);
+  }, [route, language, dynamicNewsMeta, dynamicTeacherMeta]);
 
   const handleSelectDirectionOnHome = (directionId: string) => {
     setSelectedDirectionId(directionId);
@@ -109,39 +118,38 @@ export default function App() {
         <main className="flex-1 pb-16 md:pb-0">
           {route.page === 'home' && (
             <>
-              <HeroSection
-                language={language}
-                onOpenAiChat={() => setAiChatOpen(true)}
-              />
+              <HeroSection language={language} />
               <PartnerMarquee language={language} />
+              <NewsSection
+                language={language}
+                refreshSignal={newsRefresh}
+              />
               <AdvantagesSection
                 language={language}
-                onOpenLicenses={() => setLicenseOpen(true)}
+                onOpenLicenses={() => navigateToRoute('/licenses', language)}
               />
-              <OutcomesSection language={language} />
               <DirectionsSection
                 language={language}
                 onSelectDirection={handleSelectDirectionOnHome}
               />
+              <OutcomesSection language={language} />
               <MidPageCta
                 language={language}
                 preselectedDirectionId={selectedDirectionId}
               />
               <RoadmapSection language={language} />
-              <PhotoAlbumSection language={language} />
               <TeachersSection
                 language={language}
                 refreshSignal={teachersRefresh}
+                certificatesRefresh={certificatesRefresh}
               />
+              <LicensesCertificatesSection
+                language={language}
+                refreshSignal={certificatesRefresh}
+              />
+              <PhotoAlbumSection language={language} />
               <AdmissionsSection language={language} />
-              <BranchesSection
-                language={language}
-                onOpenLicenses={() => setLicenseOpen(true)}
-              />
-              <NewsSection
-                language={language}
-                refreshSignal={newsRefresh}
-              />
+              <BranchesSection language={language} />
               <ConsultationStrip
                 language={language}
                 onOpenAiChat={() => setAiChatOpen(true)}
@@ -181,15 +189,31 @@ export default function App() {
               language={language}
               fullPage
               refreshSignal={teachersRefresh}
+              certificatesRefresh={certificatesRefresh}
+            />
+          )}
+
+          {route.page === 'teacher-detail' && (
+            <TeacherDetailPage
+              teacherId={route.teacherId}
+              language={language}
+              certificatesRefresh={certificatesRefresh}
+              onLoadedMeta={(title, summary) =>
+                setDynamicTeacherMeta({ id: route.teacherId, title, summary })
+              }
+            />
+          )}
+
+          {route.page === 'licenses' && (
+            <LicensesCertificatesSection
+              language={language}
+              fullPage
+              refreshSignal={certificatesRefresh}
             />
           )}
 
           {route.page === 'campuses' && (
-            <BranchesSection
-              language={language}
-              fullPage
-              onOpenLicenses={() => setLicenseOpen(true)}
-            />
+            <BranchesSection language={language} fullPage />
           )}
 
           {route.page === 'news' && route.articleId && (
@@ -224,6 +248,7 @@ export default function App() {
               language={language}
               onNewsMutated={() => setNewsRefresh((n) => n + 1)}
               onTeachersMutated={() => setTeachersRefresh((n) => n + 1)}
+              onCertificatesMutated={() => setCertificatesRefresh((n) => n + 1)}
             />
           )}
         </main>

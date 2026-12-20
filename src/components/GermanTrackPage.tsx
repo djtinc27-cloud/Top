@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowRight, CheckCircle2, MapPin, Phone } from 'lucide-react';
+import { ArrowRight, CheckCircle2, MapPin, PhoneCall } from 'lucide-react';
 import { BRANCHES, BRAND_INFO, CAMPUS_IMAGES, PARTNER_LOGOS, UI_COPY } from '@/src/data/topexData';
 import { navigateToRoute } from '@/src/utils/router';
 import type { Language } from '@/src/types';
@@ -70,8 +70,8 @@ export function GermanTrackPage({ language, onApplyForGerman }: GermanTrackPageP
                 href={`tel:${BRAND_INFO.phones[0].replace(/\s+/g, '')}`}
                 className="inline-flex min-h-[46px] items-center gap-2 rounded-lg border border-slate-700 bg-slate-800 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-700"
               >
-                <Phone className="h-4 w-4 text-amber-400" />
-                <span className="font-mono-num">{BRAND_INFO.phones[0]}</span>
+                <PhoneCall className="h-4 w-4 text-amber-400" />
+                <span>{UI_COPY[language].nav.call}</span>
               </a>
             </div>
           </div>
@@ -118,7 +118,7 @@ export function GermanTrackPage({ language, onApplyForGerman }: GermanTrackPageP
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#1D4ED8]" />
                 <div>
                   <p className="font-semibold text-slate-900">{germanBranch.address}</p>
-                  <p className="font-mono-num mt-0.5">{germanBranch.coordinatesDms}</p>
+                  <p className="mt-0.5 text-slate-500">{germanBranch.schedule}</p>
                 </div>
               </div>
             )}

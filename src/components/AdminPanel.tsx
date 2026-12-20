@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react
 import { onAuthStateChanged, type User } from 'firebase/auth';
 import {
   AlertCircle,
+  Award,
   CheckCircle2,
   Edit3,
   GraduationCap,
@@ -20,6 +21,7 @@ import {
   auth,
   deleteAdminRole,
   deleteApplication,
+  deleteCertificate,
   deleteNewsArticle,
   deleteTeacherProfile,
   dismissAccessRequest,
@@ -27,12 +29,15 @@ import {
   fetchAdminDrafts,
   fetchAdminRoles,
   fetchApplications,
+  fetchCertificateDrafts,
   fetchMyAdminPermissions,
+  fetchPublishedCertificates,
   fetchPublishedNews,
   fetchPublishedTeachers,
   fetchTeacherDrafts,
   resendVerificationEmail,
   saveAdminRole,
+  saveCertificate,
   saveNewsArticle,
   saveTeacherProfile,
   signInAdminWithEmail,
@@ -47,15 +52,18 @@ import {
   KNOWN_STAFF_EMAILS,
   NEWS_CATEGORIES,
   ROOT_ADMIN_EMAIL,
+  validateCertificateInput,
   validateNewsInput,
   validateTeacherInput,
 } from '@/src/security/validation';
-import { BRANCHES, DEFAULT_TEACHERS, DIRECTIONS } from '@/src/data/topexData';
+import { BRANCHES, DEFAULT_CERTIFICATES, DEFAULT_TEACHERS, DIRECTIONS } from '@/src/data/topexData';
 import type {
   AdminAccessRequestRecord,
   AdminPermissions,
   AdminRoleRecord,
   AdmissionApplication,
+  CertificateRecord,
+  CertificateType,
   Language,
   NewsArticle,
   NewsCategory,
@@ -66,6 +74,7 @@ interface AdminPanelProps {
   language: Language;
   onNewsMutated: () => void;
   onTeachersMutated?: () => void;
+  onCertificatesMutated?: () => void;
 }
 
 const EMPTY_PERMS: AdminPermissions = {
@@ -76,7 +85,12 @@ const EMPTY_PERMS: AdminPermissions = {
   canManageAdmins: false,
 };
 
-export function AdminPanel({ language, onNewsMutated, onTeachersMutated }: AdminPanelProps) {
+export function AdminPanel({
+  language,
+  onNewsMutated,
+  onTeachersMutated,
+  onCertificatesMutated,
+}: AdminPanelProps) {
   const [authReady, setAuthReady] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const [permsLoading, setPermsLoading] = useState(false);
@@ -90,9 +104,12 @@ export function AdminPanel({ language, onNewsMutated, onTeachersMutated }: Admin
   const [accessRequestSent, setAccessRequestSent] = useState(false);
   const [accessRequestLoading, setAccessRequestLoading] = useState(false);
 
-  const [activeTab, setActiveTab] = useState<'news' | 'teachers' | 'applications' | 'admins'>('news');
+  const [activeTab, setActiveTab] = useState<
+    'news' | 'teachers' | 'certificates' | 'applications' | 'admins'
+  >('news');
   const [newsList, setNewsList] = useState<NewsArticle[]>([]);
   const [teachersList, setTeachersList] = useState<TeacherProfile[]>([]);
+  const [certificatesList, setCertificatesList] = useState<CertificateRecord[]>([]);
   const [appsList, setAppsList] = useState<AdmissionApplication[]>([]);
   const [adminRoles, setAdminRoles] = useState<AdminRoleRecord[]>([]);
   const [accessRequests, setAccessRequests] = useState<AdminAccessRequestRecord[]>([]);
@@ -100,6 +117,7 @@ export function AdminPanel({ language, onNewsMutated, onTeachersMutated }: Admin
   const [dataError, setDataError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [teacherSearchQuery, setTeacherSearchQuery] = useState('');
+  const [certSearchQuery, setCertSearchQuery] = useState('');
 
   // News Editor state
   const [editingId, setEditingId] = useState<string | undefined>(undefined);
@@ -123,6 +141,9 @@ export function AdminPanel({ language, onNewsMutated, onTeachersMutated }: Admin
   const [teacherExperience, setTeacherExperience] = useState('5');
   const [teacherLanguage, setTeacherLanguage] = useState<'ru' | 'uz' | 'de' | 'ru-uz'>('ru-uz');
   const [teacherBio, setTeacherBio] = useState('');
+  const [teacherEducation, setTeacherEducation] = useState('');
+  const [teacherSubjects, setTeacherSubjects] = useState('');
+  const [teacherAchievements, setTeacherAchievements] = useState('');
   const [teacherPhotoUrl, setTeacherPhotoUrl] = useState('');
   const [teacherDiplomaTitle, setTeacherDiplomaTitle] = useState('');
   const [teacherDiplomaUrl, setTeacherDiplomaUrl] = useState('');
@@ -131,6 +152,22 @@ export function AdminPanel({ language, onNewsMutated, onTeachersMutated }: Admin
   const [teacherFormError, setTeacherFormError] = useState<string | null>(null);
   const [teacherFormSuccess, setTeacherFormSuccess] = useState<string | null>(null);
   const [teacherSaving, setTeacherSaving] = useState(false);
+
+  // Certificate Editor state
+  const [editingCertId, setEditingCertId] = useState<string | undefined>(undefined);
+  const [editingCertWasPublished, setEditingCertWasPublished] = useState<boolean>(true);
+  const [certType, setCertType] = useState<CertificateType>('student');
+  const [certTitle, setCertTitle] = useState('');
+  const [certRecipientName, setCertRecipientName] = useState('');
+  const [certTeacherId, setCertTeacherId] = useState('');
+  const [certIssuer, setCertIssuer] = useState('');
+  const [certIssueYear, setCertIssueYear] = useState(String(new Date().getFullYear()));
+  const [certDescription, setCertDescription] = useState('');
+  const [certImageUrl, setCertImageUrl] = useState('');
+  const [certPublished, setCertPublished] = useState(true);
+  const [certFormError, setCertFormError] = useState<string | null>(null);
+  const [certFormSuccess, setCertFormSuccess] = useState<string | null>(null);
+  const [certSaving, setCertSaving] = useState(false);
 
   // Admin Role Assignment form state
   const [roleEmail, setRoleEmail] = useState('');
@@ -173,7 +210,7 @@ export function AdminPanel({ language, onNewsMutated, onTeachersMutated }: Admin
       setPerms(resolved);
       if (resolved.canManageNews) {
         setActiveTab((prev) =>
-          prev === 'teachers' && resolved.canManageTeachers
+          (prev === 'teachers' || prev === 'certificates') && resolved.canManageTeachers
             ? prev
             : prev === 'applications' && resolved.canManageApplications
             ? prev
@@ -206,16 +243,27 @@ export function AdminPanel({ language, onNewsMutated, onTeachersMutated }: Admin
     setDataLoading(true);
     setDataError(null);
     try {
-      const [publishedItems, draftItems, publishedTeachers, draftTeachers, apps, roles, requests] =
-        await Promise.all([
-          perms.canManageNews ? fetchPublishedNews(50) : Promise.resolve([]),
-          perms.canManageNews ? fetchAdminDrafts() : Promise.resolve([]),
-          perms.canManageTeachers ? fetchPublishedTeachers(50) : Promise.resolve([]),
-          perms.canManageTeachers ? fetchTeacherDrafts() : Promise.resolve([]),
-          perms.canManageApplications ? fetchApplications() : Promise.resolve([]),
-          perms.canManageAdmins ? fetchAdminRoles() : Promise.resolve([]),
-          perms.canManageAdmins ? fetchAccessRequests() : Promise.resolve([]),
-        ]);
+      const [
+        publishedItems,
+        draftItems,
+        publishedTeachers,
+        draftTeachers,
+        publishedCerts,
+        draftCerts,
+        apps,
+        roles,
+        requests,
+      ] = await Promise.all([
+        perms.canManageNews ? fetchPublishedNews(50) : Promise.resolve([]),
+        perms.canManageNews ? fetchAdminDrafts() : Promise.resolve([]),
+        perms.canManageTeachers ? fetchPublishedTeachers(50) : Promise.resolve([]),
+        perms.canManageTeachers ? fetchTeacherDrafts() : Promise.resolve([]),
+        perms.canManageTeachers ? fetchPublishedCertificates(50) : Promise.resolve([]),
+        perms.canManageTeachers ? fetchCertificateDrafts() : Promise.resolve([]),
+        perms.canManageApplications ? fetchApplications() : Promise.resolve([]),
+        perms.canManageAdmins ? fetchAdminRoles() : Promise.resolve([]),
+        perms.canManageAdmins ? fetchAccessRequests() : Promise.resolve([]),
+      ]);
 
       const combinedNews = [...draftItems, ...publishedItems]
         .sort((a, b) => b.createdAtMs - a.createdAtMs)
@@ -223,8 +271,12 @@ export function AdminPanel({ language, onNewsMutated, onTeachersMutated }: Admin
       const combinedTeachers = [...draftTeachers, ...publishedTeachers]
         .sort((a, b) => a.displayOrder - b.displayOrder || b.updatedAtMs - a.updatedAtMs)
         .slice(0, 50);
+      const combinedCerts = [...draftCerts, ...publishedCerts]
+        .sort((a, b) => b.createdAtMs - a.createdAtMs)
+        .slice(0, 50);
       setNewsList(combinedNews);
       setTeachersList(combinedTeachers);
+      setCertificatesList(combinedCerts);
       setAppsList(apps);
       setAdminRoles(roles);
       setAccessRequests(requests);
@@ -421,6 +473,9 @@ export function AdminPanel({ language, onNewsMutated, onTeachersMutated }: Admin
     setTeacherExperience('5');
     setTeacherLanguage('ru-uz');
     setTeacherBio('');
+    setTeacherEducation('');
+    setTeacherSubjects('');
+    setTeacherAchievements('');
     setTeacherPhotoUrl('');
     setTeacherDiplomaTitle('');
     setTeacherDiplomaUrl('');
@@ -438,6 +493,9 @@ export function AdminPanel({ language, onNewsMutated, onTeachersMutated }: Admin
     setTeacherExperience(String(teacher.experienceYears));
     setTeacherLanguage(teacher.teachingLanguage);
     setTeacherBio(teacher.bio);
+    setTeacherEducation(teacher.education || '');
+    setTeacherSubjects(teacher.subjects || '');
+    setTeacherAchievements(teacher.achievements || '');
     setTeacherPhotoUrl(teacher.photoUrl || '');
     setTeacherDiplomaTitle(teacher.diplomaTitle || '');
     setTeacherDiplomaUrl(teacher.diplomaUrl || '');
@@ -481,6 +539,9 @@ export function AdminPanel({ language, onNewsMutated, onTeachersMutated }: Admin
         experienceYears: parsedExp,
         teachingLanguage: teacherLanguage,
         bio: teacherBio,
+        education: teacherEducation,
+        subjects: teacherSubjects,
+        achievements: teacherAchievements,
         photoUrl: teacherPhotoUrl,
         diplomaTitle: teacherDiplomaTitle,
         diplomaUrl: teacherDiplomaUrl,
@@ -527,6 +588,9 @@ export function AdminPanel({ language, onNewsMutated, onTeachersMutated }: Admin
           experienceYears: t.experienceYears,
           teachingLanguage: t.teachingLanguage,
           bio: t.bio,
+          education: t.education ?? '',
+          subjects: t.subjects ?? '',
+          achievements: t.achievements ?? '',
           photoUrl: t.photoUrl ?? '',
           diplomaTitle: t.diplomaTitle ?? '',
           diplomaUrl: t.diplomaUrl ?? '',
@@ -541,6 +605,146 @@ export function AdminPanel({ language, onNewsMutated, onTeachersMutated }: Admin
       setTeacherFormError('Не удалось добавить стартовых преподавателей.');
     } finally {
       setTeacherSaving(false);
+    }
+  };
+
+  const teacherOptions = useMemo(() => {
+    const byId = new Map<string, TeacherProfile>();
+    for (const t of teachersList) {
+      byId.set(t.id, t);
+    }
+    for (const t of DEFAULT_TEACHERS) {
+      if (!byId.has(t.id)) byId.set(t.id, t);
+    }
+    return Array.from(byId.values()).sort(
+      (a, b) => a.displayOrder - b.displayOrder || a.fullName.localeCompare(b.fullName, 'ru')
+    );
+  }, [teachersList]);
+
+  const resetCertEditor = () => {
+    setEditingCertId(undefined);
+    setEditingCertWasPublished(true);
+    setCertType('student');
+    setCertTitle('');
+    setCertRecipientName('');
+    setCertTeacherId('');
+    setCertIssuer('');
+    setCertIssueYear(String(new Date().getFullYear()));
+    setCertDescription('');
+    setCertImageUrl('');
+    setCertPublished(true);
+    setCertFormError(null);
+  };
+
+  const startEditCert = (cert: CertificateRecord) => {
+    setEditingCertId(cert.id);
+    setEditingCertWasPublished(cert.published);
+    setCertType(cert.type);
+    setCertTitle(cert.title);
+    setCertRecipientName(cert.recipientName);
+    setCertTeacherId(cert.teacherId || '');
+    setCertIssuer(cert.issuer);
+    setCertIssueYear(cert.issueYear);
+    setCertDescription(cert.description || '');
+    setCertImageUrl(cert.imageUrl || '');
+    setCertPublished(cert.published);
+    setCertFormError(null);
+    setCertFormSuccess(null);
+  };
+
+  const handleSaveCertificate = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!user || !perms.canManageTeachers) return;
+    setCertFormError(null);
+    setCertFormSuccess(null);
+
+    const linkedTeacher =
+      certType === 'teacher' && certTeacherId
+        ? teacherOptions.find((t) => t.id === certTeacherId)
+        : undefined;
+
+    const resolvedRecipient =
+      certRecipientName.trim() || (linkedTeacher ? linkedTeacher.fullName : '');
+
+    const validationErr = validateCertificateInput({
+      title: certTitle,
+      recipientName: resolvedRecipient,
+      type: certType,
+      issuer: certIssuer,
+      issueYear: certIssueYear,
+      description: certDescription,
+      imageUrl: certImageUrl,
+    });
+    if (validationErr) {
+      setCertFormError(validationErr);
+      return;
+    }
+
+    setCertSaving(true);
+    try {
+      await saveCertificate(user, {
+        id: editingCertId,
+        wasPublished: editingCertWasPublished,
+        title: certTitle,
+        recipientName: resolvedRecipient,
+        type: certType,
+        teacherId: certType === 'teacher' ? certTeacherId : '',
+        teacherName: certType === 'teacher' ? linkedTeacher?.fullName || resolvedRecipient : '',
+        issuer: certIssuer,
+        issueYear: certIssueYear,
+        description: certDescription,
+        imageUrl: certImageUrl,
+        published: certPublished,
+      });
+      setCertFormSuccess(editingCertId ? 'Сертификат обновлён.' : 'Сертификат добавлен.');
+      resetCertEditor();
+      await loadAdminData();
+      onCertificatesMutated?.();
+    } catch {
+      setCertFormError('Ошибка записи в Firestore. Проверьте права доступа к разделу сертификатов.');
+    } finally {
+      setCertSaving(false);
+    }
+  };
+
+  const handleDeleteCertificate = async (cert: CertificateRecord) => {
+    if (!perms.canManageTeachers) return;
+    try {
+      await deleteCertificate(cert.id, cert.published);
+      if (editingCertId === cert.id) resetCertEditor();
+      await loadAdminData();
+      onCertificatesMutated?.();
+    } catch {
+      setDataError('Не удалось удалить сертификат.');
+    }
+  };
+
+  const handleSeedStarterCertificates = async () => {
+    if (!user || !perms.canManageTeachers) return;
+    setCertSaving(true);
+    setCertFormError(null);
+    try {
+      for (const c of DEFAULT_CERTIFICATES) {
+        await saveCertificate(user, {
+          title: c.title,
+          recipientName: c.recipientName,
+          type: c.type,
+          teacherId: c.teacherId ?? '',
+          teacherName: c.teacherName ?? '',
+          issuer: c.issuer,
+          issueYear: c.issueYear,
+          description: c.description ?? '',
+          imageUrl: c.imageUrl ?? '',
+          published: true,
+        });
+      }
+      setCertFormSuccess(`Добавлены ${DEFAULT_CERTIFICATES.length} стартовых сертификатов.`);
+      await loadAdminData();
+      onCertificatesMutated?.();
+    } catch {
+      setCertFormError('Не удалось добавить стартовые сертификаты.');
+    } finally {
+      setCertSaving(false);
     }
   };
 
@@ -645,9 +849,22 @@ export function AdminPanel({ language, onNewsMutated, onTeachersMutated }: Admin
       (t) =>
         t.fullName.toLowerCase().includes(q) ||
         t.roleTitle.toLowerCase().includes(q) ||
-        (t.diplomaTitle ?? '').toLowerCase().includes(q)
+        (t.diplomaTitle ?? '').toLowerCase().includes(q) ||
+        (t.subjects ?? '').toLowerCase().includes(q)
     );
   }, [teachersList, teacherSearchQuery]);
+
+  const filteredCertificates = useMemo(() => {
+    const q = certSearchQuery.trim().toLowerCase();
+    if (!q) return certificatesList;
+    return certificatesList.filter(
+      (c) =>
+        c.title.toLowerCase().includes(q) ||
+        c.recipientName.toLowerCase().includes(q) ||
+        c.issuer.toLowerCase().includes(q) ||
+        c.issueYear.toLowerCase().includes(q)
+    );
+  }, [certificatesList, certSearchQuery]);
 
   if (!authReady || permsLoading) {
     return (
@@ -874,18 +1091,32 @@ export function AdminPanel({ language, onNewsMutated, onTeachersMutated }: Admin
             </button>
           )}
           {perms.canManageTeachers && (
-            <button
-              type="button"
-              onClick={() => setActiveTab('teachers')}
-              className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold ${
-                activeTab === 'teachers'
-                  ? 'bg-[#1D4ED8] text-white'
-                  : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
-              }`}
-            >
-              <GraduationCap className="h-3.5 w-3.5" />
-              <span>Преподаватели ({teachersList.length})</span>
-            </button>
+            <>
+              <button
+                type="button"
+                onClick={() => setActiveTab('teachers')}
+                className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold ${
+                  activeTab === 'teachers'
+                    ? 'bg-[#1D4ED8] text-white'
+                    : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                }`}
+              >
+                <GraduationCap className="h-3.5 w-3.5" />
+                <span>Преподаватели ({teachersList.length})</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab('certificates')}
+                className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold ${
+                  activeTab === 'certificates'
+                    ? 'bg-[#1D4ED8] text-white'
+                    : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                }`}
+              >
+                <Award className="h-3.5 w-3.5" />
+                <span>Сертификаты ({certificatesList.length})</span>
+              </button>
+            </>
           )}
           {perms.canManageApplications && (
             <button
@@ -1256,14 +1487,56 @@ export function AdminPanel({ language, onNewsMutated, onTeachersMutated }: Admin
 
                 <div>
                   <label className="block text-xs font-semibold text-slate-700">
-                    Краткая биография и достижения
+                    Подробная биография (до {BLUEPRINT_LIMITS.teacherBioMax} символов)
                   </label>
                   <textarea
-                    rows={3}
+                    rows={4}
                     required
                     maxLength={BLUEPRINT_LIMITS.teacherBioMax}
                     value={teacherBio}
                     onChange={(e) => setTeacherBio(e.target.value)}
+                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#1D4ED8] focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700">
+                    Образование и степень (опционально)
+                  </label>
+                  <input
+                    type="text"
+                    maxLength={BLUEPRINT_LIMITS.teacherEducationMax}
+                    value={teacherEducation}
+                    onChange={(e) => setTeacherEducation(e.target.value)}
+                    placeholder="Например: ТУИТ, магистр программной инженерии"
+                    className="mt-1 min-h-[40px] w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#1D4ED8] focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700">
+                    Преподаваемые дисциплины (через запятую, опционально)
+                  </label>
+                  <input
+                    type="text"
+                    maxLength={BLUEPRINT_LIMITS.teacherSubjectsMax}
+                    value={teacherSubjects}
+                    onChange={(e) => setTeacherSubjects(e.target.value)}
+                    placeholder="Python, Алгоритмы и структуры данных, SQL, Веб-разработка"
+                    className="mt-1 min-h-[40px] w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#1D4ED8] focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700">
+                    Ключевые достижения (по строкам, опционально)
+                  </label>
+                  <textarea
+                    rows={3}
+                    maxLength={BLUEPRINT_LIMITS.teacherAchievementsMax}
+                    value={teacherAchievements}
+                    onChange={(e) => setTeacherAchievements(e.target.value)}
+                    placeholder="Подготовил призёров олимпиад · Автор практикума по backend-разработке"
                     className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#1D4ED8] focus:outline-none"
                   />
                 </div>
@@ -1427,6 +1700,295 @@ export function AdminPanel({ language, onNewsMutated, onTeachersMutated }: Admin
                       <button
                         type="button"
                         onClick={() => void handleDeleteTeacher(teacher)}
+                        className="inline-flex h-9 items-center gap-1 rounded-lg border border-red-200 px-3 text-xs font-medium text-red-700 hover:bg-red-50"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                        <span>Удалить</span>
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* TAB: CERTIFICATES (STUDENTS & TEACHERS) */}
+      {activeTab === 'certificates' && perms.canManageTeachers && (
+        <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12">
+          <div className="lg:col-span-5">
+            <div className="rounded-xl border border-slate-200 bg-white p-6">
+              <div className="flex items-center justify-between">
+                <h2 className="font-display text-lg font-bold text-slate-950">
+                  {editingCertId ? 'Редактировать сертификат' : 'Добавить сертификат'}
+                </h2>
+                {editingCertId && (
+                  <button
+                    type="button"
+                    onClick={resetCertEditor}
+                    className="text-xs font-medium text-slate-500 hover:text-slate-900"
+                  >
+                    Отменить
+                  </button>
+                )}
+              </div>
+
+              <form onSubmit={handleSaveCertificate} className="mt-5 space-y-4">
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700">
+                      Тип сертификата
+                    </label>
+                    <select
+                      value={certType}
+                      onChange={(e) => {
+                        const next = e.target.value as CertificateType;
+                        setCertType(next);
+                        if (next !== 'teacher') setCertTeacherId('');
+                      }}
+                      className="mt-1 min-h-[40px] w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#1D4ED8] focus:outline-none"
+                    >
+                      <option value="student">Ученик</option>
+                      <option value="teacher">Преподаватель</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700">Год выдачи</label>
+                    <input
+                      type="text"
+                      required
+                      maxLength={BLUEPRINT_LIMITS.certYearMax}
+                      value={certIssueYear}
+                      onChange={(e) => setCertIssueYear(e.target.value)}
+                      placeholder="2025"
+                      className="font-mono-num mt-1 min-h-[40px] w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#1D4ED8] focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                {certType === 'teacher' && (
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700">
+                      Привязать к преподавателю (опционально)
+                    </label>
+                    <select
+                      value={certTeacherId}
+                      onChange={(e) => {
+                        const nextId = e.target.value;
+                        setCertTeacherId(nextId);
+                        const match = teacherOptions.find((t) => t.id === nextId);
+                        if (match) {
+                          setCertRecipientName(match.fullName);
+                        }
+                      }}
+                      className="mt-1 min-h-[40px] w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#1D4ED8] focus:outline-none"
+                    >
+                      <option value="">Без привязки к профилю</option>
+                      {teacherOptions.map((t) => (
+                        <option key={t.id} value={t.id}>
+                          {t.fullName} — {t.roleTitle}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700">
+                    Название сертификата
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    maxLength={BLUEPRINT_LIMITS.certTitleMax}
+                    value={certTitle}
+                    onChange={(e) => setCertTitle(e.target.value)}
+                    placeholder="Например: Сертификат telc Deutsch B2"
+                    className="mt-1 min-h-[40px] w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#1D4ED8] focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700">
+                    Получатель (ФИО ученика или преподавателя)
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    maxLength={BLUEPRINT_LIMITS.certRecipientMax}
+                    value={certRecipientName}
+                    onChange={(e) => setCertRecipientName(e.target.value)}
+                    placeholder="Например: Мадина Каримова"
+                    className="mt-1 min-h-[40px] w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#1D4ED8] focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700">
+                    Кем выдан (организация)
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    maxLength={BLUEPRINT_LIMITS.certIssuerMax}
+                    value={certIssuer}
+                    onChange={(e) => setCertIssuer(e.target.value)}
+                    placeholder="Например: telc gGmbH / School 21 / Hilton Tashkent"
+                    className="mt-1 min-h-[40px] w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#1D4ED8] focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700">
+                    Краткое описание (опционально)
+                  </label>
+                  <textarea
+                    rows={2}
+                    maxLength={BLUEPRINT_LIMITS.certDescriptionMax}
+                    value={certDescription}
+                    onChange={(e) => setCertDescription(e.target.value)}
+                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#1D4ED8] focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700">
+                    URL скана или фото сертификата (https://, опционально)
+                  </label>
+                  <input
+                    type="url"
+                    maxLength={BLUEPRINT_LIMITS.newsImageUrlMax}
+                    value={certImageUrl}
+                    onChange={(e) => setCertImageUrl(e.target.value)}
+                    placeholder="https://..."
+                    className="mt-1 min-h-[40px] w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#1D4ED8] focus:outline-none"
+                  />
+                </div>
+
+                <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-slate-800">
+                  <input
+                    type="checkbox"
+                    checked={certPublished}
+                    onChange={(e) => setCertPublished(e.target.checked)}
+                    className="h-4 w-4 rounded border-slate-300 text-[#1D4ED8]"
+                  />
+                  <span>Показывать на сайте сразу</span>
+                </label>
+
+                {certFormError && (
+                  <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-800">
+                    {certFormError}
+                  </div>
+                )}
+
+                {certFormSuccess && (
+                  <div className="flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-800">
+                    <CheckCircle2 className="h-4 w-4 shrink-0" />
+                    <span>{certFormSuccess}</span>
+                  </div>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={certSaving}
+                  className="inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-lg bg-[#1D4ED8] px-4 py-2 text-sm font-medium text-white hover:bg-[#1E40AF] disabled:opacity-60"
+                >
+                  <Plus className="h-4 w-4" />
+                  <span>
+                    {certSaving
+                      ? 'Сохранение...'
+                      : editingCertId
+                      ? 'Обновить сертификат'
+                      : 'Добавить сертификат'}
+                  </span>
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <div className="lg:col-span-7">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+              <div className="relative min-w-[220px] flex-1">
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <input
+                  type="text"
+                  value={certSearchQuery}
+                  onChange={(e) => setCertSearchQuery(e.target.value)}
+                  placeholder="Поиск по названию, получателю, организации или году..."
+                  className="min-h-[40px] w-full rounded-lg border border-slate-300 bg-white pl-9 pr-3 text-sm focus:border-[#1D4ED8] focus:outline-none"
+                />
+              </div>
+
+              {certificatesList.length === 0 && !dataLoading && (
+                <button
+                  type="button"
+                  disabled={certSaving}
+                  onClick={handleSeedStarterCertificates}
+                  className="min-h-[40px] rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-medium text-slate-800 hover:bg-slate-50"
+                >
+                  Добавить {DEFAULT_CERTIFICATES.length} стартовых сертификатов
+                </button>
+              )}
+            </div>
+
+            {dataLoading ? (
+              <div className="space-y-3">
+                {[1, 2, 3].map((i) => (
+                  <div key={i} className="h-24 animate-pulse rounded-xl bg-slate-100" />
+                ))}
+              </div>
+            ) : filteredCertificates.length === 0 ? (
+              <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
+                Сертификатов в базе пока нет — на сайте отображаются стартовые примеры.
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {filteredCertificates.map((cert) => (
+                  <div
+                    key={`${cert.published ? 'pub' : 'draft'}_${cert.id}`}
+                    className="flex flex-col justify-between gap-4 rounded-xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                        <span
+                          className={`font-semibold ${
+                            cert.type === 'teacher' ? 'text-[#1D4ED8]' : 'text-emerald-700'
+                          }`}
+                        >
+                          {cert.type === 'teacher' ? 'Преподаватель' : 'Ученик'}
+                        </span>
+                        <span aria-hidden="true">·</span>
+                        <span className="font-mono-num">{cert.issueYear}</span>
+                        <span aria-hidden="true">·</span>
+                        <span className={cert.published ? 'text-emerald-700' : 'text-amber-700'}>
+                          {cert.published ? 'На сайте' : 'Черновик'}
+                        </span>
+                      </div>
+                      <h3 className="font-display mt-1 truncate text-base font-bold text-slate-950">
+                        {cert.title}
+                      </h3>
+                      <p className="mt-0.5 line-clamp-1 text-xs text-slate-600">
+                        {cert.recipientName} · {cert.issuer}
+                      </p>
+                      {cert.type === 'teacher' && cert.teacherName && (
+                        <p className="mt-1 line-clamp-1 text-[11px] font-medium text-slate-500">
+                          Привязан к профилю: {cert.teacherName}
+                        </p>
+                      )}
+                    </div>
+                    <div className="flex shrink-0 items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => startEditCert(cert)}
+                        className="inline-flex h-9 items-center gap-1 rounded-lg border border-slate-200 px-3 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                      >
+                        <Edit3 className="h-3.5 w-3.5" />
+                        <span>Изменить</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void handleDeleteCertificate(cert)}
                         className="inline-flex h-9 items-center gap-1 rounded-lg border border-red-200 px-3 text-xs font-medium text-red-700 hover:bg-red-50"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
@@ -1646,10 +2208,10 @@ export function AdminPanel({ language, onNewsMutated, onTeachersMutated }: Admin
                       />
                       <span>
                         <strong className="block text-slate-900">
-                          Доступ к преподавателям и дипломам
+                          Доступ к преподавателям, дипломам и сертификатам
                         </strong>
                         <span className="text-slate-500">
-                          Добавление, редактирование профилей и подтверждённых дипломов
+                          Добавление, редактирование профилей, дипломов и сертификатов
                         </span>
                       </span>
                     </label>
@@ -1772,6 +2334,8 @@ export function AdminPanel({ language, onNewsMutated, onTeachersMutated }: Admin
                 </div>
                 <div className="flex flex-wrap gap-1.5 text-[11px] font-medium">
                   <span className="rounded bg-emerald-50 px-2 py-1 text-emerald-800">Новости</span>
+                  <span className="rounded bg-emerald-50 px-2 py-1 text-emerald-800">Преподаватели</span>
+                  <span className="rounded bg-emerald-50 px-2 py-1 text-emerald-800">Сертификаты</span>
                   <span className="rounded bg-emerald-50 px-2 py-1 text-emerald-800">Заявки</span>
                   <span className="rounded bg-emerald-50 px-2 py-1 text-emerald-800">Админы</span>
                 </div>

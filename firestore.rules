@@ -139,6 +139,9 @@ service cloud.firestore {
           'experienceYears',
           'teachingLanguage',
           'bio',
+          'education',
+          'subjects',
+          'achievements',
           'photoUrl',
           'diplomaTitle',
           'diplomaUrl',
@@ -154,11 +157,60 @@ service cloud.firestore {
         && data.directionId is string && data.directionId.size() >= 2 && data.directionId.size() <= 60
         && data.experienceYears is int && data.experienceYears >= 0 && data.experienceYears <= 60
         && data.teachingLanguage in ['ru', 'uz', 'de', 'ru-uz']
-        && data.bio is string && data.bio.size() >= 10 && data.bio.size() <= 800
+        && data.bio is string && data.bio.size() >= 10 && data.bio.size() <= 2000
+        && (!('education' in data) || (data.education is string && data.education.size() <= 300))
+        && (!('subjects' in data) || (data.subjects is string && data.subjects.size() <= 400))
+        && (!('achievements' in data) || (data.achievements is string && data.achievements.size() <= 800))
         && (!('photoUrl' in data) || isValidHttpsOrEmpty(data.photoUrl))
         && (!('diplomaTitle' in data) || (data.diplomaTitle is string && data.diplomaTitle.size() <= 160))
         && (!('diplomaUrl' in data) || isValidHttpsOrEmpty(data.diplomaUrl))
         && data.displayOrder is int && data.displayOrder >= 0 && data.displayOrder <= 999
+        && data.published is bool
+        && (!requirePublishedTrue || data.published == true)
+        && data.authorUid is string && data.authorUid.size() >= 1 && data.authorUid.size() <= 128
+        && data.authorEmail is string && data.authorEmail.size() >= 5 && data.authorEmail.size() <= 120
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCertificatePayload(data, requirePublishedTrue) {
+      return data.keys().hasAll([
+          'title',
+          'recipientName',
+          'type',
+          'issuer',
+          'issueYear',
+          'published',
+          'authorUid',
+          'authorEmail',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'title',
+          'recipientName',
+          'type',
+          'teacherId',
+          'teacherName',
+          'issuer',
+          'issueYear',
+          'description',
+          'imageUrl',
+          'published',
+          'authorUid',
+          'authorEmail',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.title is string && data.title.size() >= 3 && data.title.size() <= 160
+        && data.recipientName is string && data.recipientName.size() >= 2 && data.recipientName.size() <= 120
+        && data.type in ['student', 'teacher']
+        && (!('teacherId' in data) || (data.teacherId is string && data.teacherId.size() <= 128))
+        && (!('teacherName' in data) || (data.teacherName is string && data.teacherName.size() <= 120))
+        && data.issuer is string && data.issuer.size() >= 2 && data.issuer.size() <= 140
+        && data.issueYear is string && data.issueYear.size() >= 4 && data.issueYear.size() <= 10
+        && (!('description' in data) || (data.description is string && data.description.size() <= 500))
+        && (!('imageUrl' in data) || isValidHttpsOrEmpty(data.imageUrl))
         && data.published is bool
         && (!requirePublishedTrue || data.published == true)
         && data.authorUid is string && data.authorUid.size() >= 1 && data.authorUid.size() <= 128
@@ -334,6 +386,9 @@ service cloud.firestore {
           'experienceYears',
           'teachingLanguage',
           'bio',
+          'education',
+          'subjects',
+          'achievements',
           'photoUrl',
           'diplomaTitle',
           'diplomaUrl',
@@ -372,6 +427,9 @@ service cloud.firestore {
           'experienceYears',
           'teachingLanguage',
           'bio',
+          'education',
+          'subjects',
+          'achievements',
           'photoUrl',
           'diplomaTitle',
           'diplomaUrl',
@@ -381,6 +439,80 @@ service cloud.firestore {
         ]);
 
       allow delete: if canManageTeachers() && isValidId(teacherId);
+    }
+
+    // Public published student & teacher certificates
+    match /certificates/{certId} {
+      allow get: if isValidId(certId);
+      allow list: if request.query.limit != null && request.query.limit <= 50;
+
+      allow create: if canManageTeachers()
+        && isValidId(certId)
+        && isValidCertificatePayload(incoming(), true)
+        && incoming().authorUid == request.auth.uid
+        && incoming().authorEmail == request.auth.token.email
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if canManageTeachers()
+        && isValidId(certId)
+        && isValidCertificatePayload(incoming(), true)
+        && incoming().authorUid == existing().authorUid
+        && incoming().authorEmail == existing().authorEmail
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title',
+          'recipientName',
+          'type',
+          'teacherId',
+          'teacherName',
+          'issuer',
+          'issueYear',
+          'description',
+          'imageUrl',
+          'published',
+          'updatedAt'
+        ]);
+
+      allow delete: if canManageTeachers() && isValidId(certId);
+    }
+
+    // Unpublished certificate drafts
+    match /certificate_drafts/{certId} {
+      allow get: if canManageTeachers() && isValidId(certId);
+      allow list: if canManageTeachers() && request.query.limit != null && request.query.limit <= 50;
+
+      allow create: if canManageTeachers()
+        && isValidId(certId)
+        && isValidCertificatePayload(incoming(), false)
+        && incoming().authorUid == request.auth.uid
+        && incoming().authorEmail == request.auth.token.email
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if canManageTeachers()
+        && isValidId(certId)
+        && isValidCertificatePayload(incoming(), false)
+        && incoming().authorUid == existing().authorUid
+        && incoming().authorEmail == existing().authorEmail
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title',
+          'recipientName',
+          'type',
+          'teacherId',
+          'teacherName',
+          'issuer',
+          'issueYear',
+          'description',
+          'imageUrl',
+          'published',
+          'updatedAt'
+        ]);
+
+      allow delete: if canManageTeachers() && isValidId(certId);
     }
 
     // Student admission applications: public create with strict validation; reads/status updates require canManageApplications

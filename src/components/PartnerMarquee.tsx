@@ -89,18 +89,9 @@ export function PartnerMarquee({ language }: PartnerMarqueeProps) {
       className="border-b border-slate-200 bg-[#F7F8FA] py-10"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
-          <h2 className="font-display text-sm font-semibold tracking-tight text-slate-700">
-            {copy.title}
-          </h2>
-          <p className="text-xs text-slate-500 tabular-nums">
-            {language === 'ru'
-              ? `${PARTNER_LOGOS.length} организаций-партнёров`
-              : language === 'uz'
-              ? `${PARTNER_LOGOS.length} ta hamkor tashkilot`
-              : `${PARTNER_LOGOS.length} partner organizations`}
-          </p>
-        </div>
+        <h2 className="font-display text-lg font-bold tracking-tight text-slate-950 sm:text-xl">
+          {copy.title}
+        </h2>
       </div>
 
       <div className="marquee-container relative mt-5 overflow-hidden">

@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { MessageSquare, RotateCcw, Send, Trash2, X } from 'lucide-react';
-import { BRAND_INFO } from '@/src/data/topexData';
 import { askPollinationsAdvisor } from '@/src/services/pollinations';
 import { BLUEPRINT_LIMITS, checkCooldown, markCooldown, sanitizePlainText } from '@/src/security/validation';
 import type { ChatMessage, Language } from '@/src/types';
@@ -101,10 +100,10 @@ export function PollinationsChat({ isOpen, onToggle, language }: PollinationsCha
           isError: true,
           content:
             language === 'uz'
-              ? `Pollinations.ai xizmatidan javob olib bo‘lmadi. Qayta urinib ko‘ring yoki qabul komissiyasiga qo‘ng‘iroq qiling: ${BRAND_INFO.phones[0]}`
+              ? 'Javob olib bo‘lmadi. Qayta urinib ko‘ring yoki yuqori paneldagi «Qo‘ng‘iroq» tugmasi orqali bog‘laning.'
               : language === 'de'
-              ? `Antwort momentan nicht verfügbar. Bitte versuchen Sie es erneut oder rufen Sie uns an: ${BRAND_INFO.phones[0]}`
-              : `Не удалось получить ответ от сервиса Pollinations.ai. Повторите запрос или позвоните в приёмную комиссию: ${BRAND_INFO.phones[0]}`,
+              ? 'Antwort momentan nicht verfügbar. Bitte versuchen Sie es erneut oder nutzen Sie den Button „Anrufen“.'
+              : 'Не удалось получить ответ. Повторите запрос или нажмите кнопку «Позвонить» в верхней панели.',
           createdAt: Date.now(),
         },
       ]);
@@ -173,7 +172,7 @@ export function PollinationsChat({ isOpen, onToggle, language }: PollinationsCha
                   : 'AI-консультант Topex'}
               </h3>
               <p className="text-[11px] text-slate-300">
-                Pollinations.ai · {BRAND_INFO.phones[0]}
+                Topex Texnikum · 24/7
               </p>
             </div>
             <div className="flex items-center gap-1">
