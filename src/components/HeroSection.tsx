@@ -1,7 +1,6 @@
 import { useState } from 'react';
-import { ArrowRight, Compass, PhoneCall } from 'lucide-react';
+import { ArrowRight, PhoneCall } from 'lucide-react';
 import { BRAND_INFO, CAMPUS_IMAGES, UI_COPY } from '@/src/data/topexData';
-import { navigateToRoute } from '@/src/utils/router';
 import type { Language } from '@/src/types';
 
 interface HeroSectionProps {
@@ -27,7 +26,7 @@ export function HeroSection({ language }: HeroSectionProps) {
               {copy.subtitle}
             </p>
 
-            <div className="mt-7 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:flex-wrap sm:items-center">
+            <div className="mt-7 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:items-center">
               <a
                 href="#apply"
                 className="inline-flex min-h-[48px] shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-[#1D4ED8] px-6 py-2.5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#1E40AF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8]"
@@ -38,20 +37,11 @@ export function HeroSection({ language }: HeroSectionProps) {
 
               <a
                 href={`tel:${BRAND_INFO.phones[0].replace(/\s+/g, '')}`}
-                className="inline-flex min-h-[48px] shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-900 transition-colors duration-150 hover:border-[#1D4ED8] hover:text-[#1D4ED8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8]"
+                className="inline-flex min-h-[48px] shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-slate-300 bg-white px-6 py-2.5 text-sm font-semibold text-slate-900 transition-colors duration-150 hover:border-[#1D4ED8] hover:text-[#1D4ED8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8]"
               >
                 <PhoneCall className="h-4 w-4 text-[#1D4ED8]" aria-hidden="true" />
                 <span>{copy.callCta}</span>
               </a>
-
-              <button
-                type="button"
-                onClick={() => navigateToRoute('/programs', language)}
-                className="inline-flex min-h-[48px] shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-slate-200 bg-slate-50 px-5 py-2.5 text-sm font-medium text-slate-800 transition-colors duration-150 hover:border-slate-300 hover:bg-slate-100"
-              >
-                <Compass className="h-4 w-4 text-slate-600" aria-hidden="true" />
-                <span>{copy.secondaryCta}</span>
-              </button>
             </div>
           </div>
 

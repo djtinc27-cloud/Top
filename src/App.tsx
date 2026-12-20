@@ -6,7 +6,6 @@ import { NewsSection } from '@/src/components/NewsSection';
 import { AdvantagesSection } from '@/src/components/AdvantagesSection';
 import { DirectionsSection } from '@/src/components/DirectionsSection';
 import { OutcomesSection } from '@/src/components/OutcomesSection';
-import { MidPageCta } from '@/src/components/MidPageCta';
 import { RoadmapSection } from '@/src/components/RoadmapSection';
 import { TeachersSection, TeacherDetailPage } from '@/src/components/TeachersSection';
 import { LicensesCertificatesSection } from '@/src/components/LicensesCertificatesSection';
@@ -120,10 +119,6 @@ export default function App() {
             <>
               <HeroSection language={language} />
               <PartnerMarquee language={language} />
-              <NewsSection
-                language={language}
-                refreshSignal={newsRefresh}
-              />
               <AdvantagesSection
                 language={language}
                 onOpenLicenses={() => navigateToRoute('/licenses', language)}
@@ -133,10 +128,6 @@ export default function App() {
                 onSelectDirection={handleSelectDirectionOnHome}
               />
               <OutcomesSection language={language} />
-              <MidPageCta
-                language={language}
-                preselectedDirectionId={selectedDirectionId}
-              />
               <RoadmapSection language={language} />
               <TeachersSection
                 language={language}
@@ -146,6 +137,10 @@ export default function App() {
               <LicensesCertificatesSection
                 language={language}
                 refreshSignal={certificatesRefresh}
+              />
+              <NewsSection
+                language={language}
+                refreshSignal={newsRefresh}
               />
               <PhotoAlbumSection language={language} />
               <AdmissionsSection language={language} />
