@@ -48,7 +48,7 @@ export function NewsDetailView({ articleId, language, onLoadedMeta }: NewsDetail
       : 'Все новости';
 
   return (
-    <section className="page-enter bg-[#F7F8FA] py-12 lg:py-16">
+    <section className="page-enter bg-[#F5F5F7] py-10 sm:py-16">
       <div className="mx-auto max-w-3xl px-4 sm:px-6">
         <a
           href={buildHref('/news', language)}
@@ -56,18 +56,18 @@ export function NewsDetailView({ articleId, language, onLoadedMeta }: NewsDetail
             e.preventDefault();
             navigateToRoute('/news', language);
           }}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1D4ED8] hover:underline"
+          className="inline-flex min-h-[36px] items-center gap-1.5 text-[14px] font-medium text-[#0071E3] hover:text-[#0062C4]"
         >
-          <ArrowLeft className="h-3.5 w-3.5" />
+          <ArrowLeft className="h-4 w-4" strokeWidth={1.75} />
           <span>{backLabel}</span>
         </a>
 
         {loading ? (
-          <div className="mt-6 h-72 animate-pulse rounded-xl bg-slate-200" />
+          <div className="mt-6 h-80 animate-pulse rounded-[20px] bg-white" />
         ) : !article ? (
-          <div className="mt-6 rounded-xl border border-slate-200 bg-white p-8 text-center">
-            <Newspaper className="mx-auto h-8 w-8 text-slate-400" />
-            <p className="mt-3 text-sm text-slate-600">
+          <div className="mt-6 rounded-[20px] bg-white p-8 text-center ring-1 ring-black/[0.05]">
+            <Newspaper className="mx-auto h-8 w-8 text-[#0071E3]" strokeWidth={1.75} />
+            <p className="type-body mt-3 text-[#515158]">
               {language === 'uz'
                 ? 'Maqola topilmadi.'
                 : language === 'de'
@@ -76,25 +76,23 @@ export function NewsDetailView({ articleId, language, onLoadedMeta }: NewsDetail
             </p>
           </div>
         ) : (
-          <article className="mt-6 overflow-hidden rounded-xl border border-slate-200 bg-white">
+          <article className="mt-6 overflow-hidden rounded-[20px] bg-white ring-1 ring-black/[0.05]">
             {article.imageUrl && isValidHttpsUrl(article.imageUrl) && !imgFailed && (
               <img
                 src={article.imageUrl}
                 alt={article.title}
                 referrerPolicy="no-referrer"
                 onError={() => setImgFailed(true)}
-                className="max-h-96 w-full border-b border-slate-200 object-cover"
+                className="max-h-[420px] w-full object-cover"
               />
             )}
-            <div className="p-6 sm:p-8">
-              <p className="text-xs font-medium text-[#1D4ED8]">{article.category}</p>
-              <h1 className="font-display mt-2 text-2xl font-bold leading-snug text-slate-950 sm:text-3xl">
-                {article.title}
-              </h1>
-              <p className="mt-4 text-base font-medium leading-relaxed text-slate-700">
+            <div className="p-6 sm:p-10">
+              <p className="type-caption font-medium text-[#0071E3]">{article.category}</p>
+              <h1 className="type-title-1 mt-2 text-[#1D1D1F]">{article.title}</h1>
+              <p className="type-body mt-4 rounded-[12px] bg-[#F5F5F7] p-4 font-medium text-[#1D1D1F]">
                 {article.summary}
               </p>
-              <div className="mt-6 whitespace-pre-line border-t border-slate-100 pt-6 text-sm leading-relaxed text-slate-700">
+              <div className="type-body mt-6 whitespace-pre-line text-[#515158]">
                 {article.content}
               </div>
             </div>

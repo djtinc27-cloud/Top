@@ -48,10 +48,10 @@ function PartnerCard({
 
   return (
     <div
-      className="group flex h-20 w-60 shrink-0 items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 transition-colors duration-150 hover:border-slate-300"
+      className="flex h-16 w-[224px] shrink-0 items-center gap-3 rounded-[14px] bg-white px-3 py-2 ring-1 ring-black/[0.06] transition-shadow duration-150 hover:shadow-sm sm:h-[72px] sm:w-[240px]"
       title={partner.name}
     >
-      <div className="flex h-12 w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-slate-100 bg-white p-1.5">
+      <div className="flex h-10 w-14 shrink-0 items-center justify-center overflow-hidden rounded-[8px] bg-[#F5F5F7] p-1">
         {!imgError ? (
           <img
             src={imgSrc}
@@ -63,16 +63,16 @@ function PartnerCard({
             className="h-full w-full object-contain"
           />
         ) : (
-          <span className="font-mono-num text-xs font-semibold uppercase tracking-tight text-slate-500">
+          <span className="font-mono-num text-[11px] font-semibold uppercase tracking-tight text-[#1D1D1F]">
             {partner.name.slice(0, 3)}
           </span>
         )}
       </div>
       <div className="min-w-0 flex-1">
-        <div className="truncate text-xs font-semibold text-slate-900">
+        <div className="truncate text-[13px] font-semibold text-[#1D1D1F]">
           {partner.name}
         </div>
-        <div className="mt-0.5 truncate text-[11px] text-slate-500">
+        <div className="mt-0.5 truncate text-[12px] text-[#6E6E73]">
           {partner.countryOrSector}
         </div>
       </div>
@@ -86,19 +86,19 @@ export function PartnerMarquee({ language }: PartnerMarqueeProps) {
   return (
     <section
       aria-label={copy.title}
-      className="border-b border-slate-200 bg-[#F7F8FA] py-10"
+      className="border-y border-black/[0.06] bg-[#F5F5F7] py-10 sm:py-12"
     >
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <h2 className="font-display text-lg font-bold tracking-tight text-slate-950 sm:text-xl">
+      <div className="topex-container">
+        <h2 className="type-title-2 text-center text-[#1D1D1F]">
           {copy.title}
         </h2>
       </div>
 
-      <div className="marquee-container relative mt-5 overflow-hidden">
-        <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-10 bg-gradient-to-r from-[#F7F8FA] to-transparent sm:w-20" />
-        <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-gradient-to-l from-[#F7F8FA] to-transparent sm:w-20" />
+      <div className="marquee-container relative mt-6 overflow-hidden">
+        <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-8 bg-gradient-to-r from-[#F5F5F7] to-transparent sm:w-24" />
+        <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-8 bg-gradient-to-l from-[#F5F5F7] to-transparent sm:w-24" />
 
-        <div className="marquee-track gap-4 px-4">
+        <div className="marquee-track gap-3 px-4 sm:gap-4">
           {PARTNER_LOGOS.map((partner, idx) => (
             <PartnerCard key={`a-${partner.id}`} partner={partner} index={idx} />
           ))}

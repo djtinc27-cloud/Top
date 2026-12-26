@@ -66,30 +66,24 @@ export function NewsSection({ language, refreshSignal = 0, fullPage = false }: N
   return (
     <section
       id="news"
-      className={`border-b border-slate-200 bg-white ${fullPage ? 'py-12 lg:py-16' : 'py-16 lg:py-20'}`}
+      className={`bg-white ${fullPage ? 'py-10 sm:py-16' : 'py-12 sm:py-16 lg:py-20'}`}
     >
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+      <div className="topex-container">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-          <div>
+          <div className="max-w-2xl">
             {fullPage ? (
-              <h1 className="font-display text-balance text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">
-                {copy.title}
-              </h1>
+              <h1 className="type-large-title text-[#1D1D1F]">{copy.title}</h1>
             ) : (
-              <h2 className="font-display text-balance text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">
-                {copy.title}
-              </h2>
+              <h2 className="type-title-1 text-[#1D1D1F]">{copy.title}</h2>
             )}
-            <p className="mt-2 max-w-2xl text-sm text-slate-600 sm:text-base">
-              {copy.subtitle}
-            </p>
+            <p className="type-body mt-2 text-[#515158] sm:mt-3">{copy.subtitle}</p>
           </div>
 
           {items.length > 0 && (
             <button
               type="button"
               onClick={() => setLimitMode((prev) => (prev === 15 ? 50 : 15))}
-              className="inline-flex min-h-[40px] shrink-0 items-center justify-center whitespace-nowrap rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-medium text-slate-800 transition-colors hover:bg-slate-50 sm:text-sm"
+              className="btn-press inline-flex h-11 shrink-0 items-center justify-center self-start whitespace-nowrap rounded-[10px] bg-[#F5F5F7] px-4 text-[14px] font-medium text-[#1D1D1F] hover:bg-[#ECEEF2] sm:self-auto"
             >
               {limitMode === 15 ? copy.showAll : copy.showRecent}
             </button>
@@ -97,46 +91,46 @@ export function NewsSection({ language, refreshSignal = 0, fullPage = false }: N
         </div>
 
         {loading && (
-          <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-6">
             {[1, 2, 3].map((idx) => (
-              <div
-                key={idx}
-                className="h-72 animate-pulse rounded-xl border border-slate-200 bg-slate-100 p-6"
-              />
+              <div key={idx} className="h-72 animate-pulse rounded-[16px] bg-[#F5F5F7]" />
             ))}
           </div>
         )}
 
         {!loading && error && (
-          <div className="mt-10 rounded-xl border border-amber-200 bg-amber-50 p-6 text-sm text-amber-900">
+          <div className="mt-8 rounded-[16px] bg-[#F5F5F7] p-6 text-[14px] font-medium text-[#1D1D1F] ring-1 ring-black/[0.06]">
             {error}
           </div>
         )}
 
         {!loading && !error && items.length === 0 && (
-          <div className="mt-10 flex flex-col items-start gap-3 rounded-xl border border-slate-200 bg-[#F7F8FA] p-8">
-            <Newspaper className="h-6 w-6 text-slate-400" aria-hidden="true" />
-            <p className="max-w-xl text-sm leading-relaxed text-slate-600">{copy.empty}</p>
+          <div className="mt-8 flex flex-col items-start gap-3 rounded-[16px] bg-[#F5F5F7] p-6 ring-1 ring-black/[0.04]">
+            <Newspaper className="h-6 w-6 text-[#0071E3]" strokeWidth={1.75} aria-hidden="true" />
+            <p className="type-body max-w-xl text-[#515158]">{copy.empty}</p>
           </div>
         )}
 
         {!loading && !error && items.length > 0 && (
           <>
-            <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {items.map((article) => {
+            <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+              {items.map((article, idx) => {
                 const showCover =
                   Boolean(article.imageUrl) &&
                   isValidHttpsUrl(article.imageUrl || '') &&
                   !failedImages[article.id];
+                const isLead = !fullPage && idx === 0 && items.length >= 3;
 
                 return (
                   <article
                     key={article.id}
-                    className="flex flex-col justify-between overflow-hidden rounded-xl border border-slate-200 bg-white transition-colors hover:border-slate-300"
+                    className={`card-lift flex h-full flex-col justify-between overflow-hidden rounded-[16px] bg-[#F5F5F7] ring-1 ring-black/[0.04] ${
+                      isLead ? 'md:col-span-2 lg:col-span-2' : ''
+                    }`}
                   >
                     <div>
                       {showCover ? (
-                        <div className="h-44 w-full overflow-hidden border-b border-slate-200 bg-slate-100">
+                        <div className={`w-full overflow-hidden bg-[#ECEEF2] ${isLead ? 'aspect-[16/9] sm:aspect-[16/8]' : 'aspect-[16/10]'}`}>
                           <img
                             src={article.imageUrl}
                             alt={article.title}
@@ -148,55 +142,59 @@ export function NewsSection({ language, refreshSignal = 0, fullPage = false }: N
                           />
                         </div>
                       ) : (
-                        <div className="flex h-28 items-end border-b border-slate-100 bg-[#F7F8FA] px-6 py-4">
-                          <span className="font-mono-num text-xs font-medium text-slate-400">
-                            TOPEX NEWS
+                        <div className="flex h-28 items-end border-b border-black/[0.06] bg-[#EFF6FF]/60 px-6 py-4">
+                          <span className="font-mono-num text-[12px] font-semibold text-[#0071E3]">
+                            Topex News
                           </span>
                         </div>
                       )}
 
-                      <div className="p-6">
-                        <div className="flex items-center gap-2 text-xs text-slate-500">
-                          <span className="font-medium text-[#1D4ED8]">{article.category}</span>
+                      <div className="p-4 sm:p-6">
+                        <div className="flex items-center gap-2 text-[12px] font-medium text-[#6E6E73]">
+                          <span className="text-[#0071E3]">{article.category}</span>
                           <span aria-hidden="true">·</span>
                           <time className="tabular-nums">
                             {formatNewsDate(article.createdAtMs, language)}
                           </time>
                         </div>
-                        <h3 className="font-display mt-2 text-lg font-bold leading-snug text-slate-950">
+                        <h3
+                          className={`font-display mt-2 font-semibold leading-[1.24] tracking-[-0.015em] text-[#1D1D1F] ${
+                            isLead ? 'text-[20px] sm:text-[24px]' : 'text-[17px]'
+                          }`}
+                        >
                           <a
                             href={buildHref(`/news/${article.id}`, language)}
                             onClick={(e) => {
                               e.preventDefault();
                               navigateToRoute(`/news/${article.id}`, language);
                             }}
-                            className="hover:text-[#1D4ED8]"
+                            className="transition-colors hover:text-[#0071E3]"
                           >
                             {article.title}
                           </a>
                         </h3>
-                        <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-slate-600">
+                        <p className="type-callout mt-2 line-clamp-3 text-[#515158]">
                           {article.summary}
                         </p>
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between border-t border-slate-100 px-6 py-3.5">
+                    <div className="flex items-center justify-between border-t border-black/[0.06] px-4 py-3 sm:px-6">
                       <a
                         href={buildHref(`/news/${article.id}`, language)}
                         onClick={(e) => {
                           e.preventDefault();
                           navigateToRoute(`/news/${article.id}`, language);
                         }}
-                        className="inline-flex min-h-[38px] items-center gap-1.5 text-sm font-medium text-[#1D4ED8] hover:text-[#1E40AF]"
+                        className="inline-flex min-h-[36px] items-center gap-1.5 text-[13px] font-medium text-[#0071E3] hover:text-[#0062C4]"
                       >
                         <span>{copy.readMore}</span>
-                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                        <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
                       </a>
                       <button
                         type="button"
                         onClick={() => setSelectedArticle(article)}
-                        className="text-xs text-slate-400 hover:text-slate-700"
+                        className="min-h-[36px] px-2 text-[12px] font-medium text-[#6E6E73] transition-colors hover:text-[#1D1D1F]"
                       >
                         {language === 'uz' ? 'Tezkor' : language === 'de' ? 'Vorschau' : 'Быстро'}
                       </button>
@@ -211,7 +209,7 @@ export function NewsSection({ language, refreshSignal = 0, fullPage = false }: N
                 <button
                   type="button"
                   onClick={() => setLimitMode(50)}
-                  className="min-h-[44px] rounded-lg border border-slate-300 bg-white px-6 py-2.5 text-sm font-medium text-slate-800 hover:bg-slate-50"
+                  className="btn-press h-11 rounded-[10px] bg-[#F5F5F7] px-6 text-[14px] font-medium text-[#1D1D1F] hover:bg-[#ECEEF2]"
                 >
                   {copy.showAll}
                 </button>
@@ -226,23 +224,23 @@ export function NewsSection({ language, refreshSignal = 0, fullPage = false }: N
           role="dialog"
           aria-modal="true"
           aria-label={selectedArticle.title}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-sm"
           onClick={() => setSelectedArticle(null)}
         >
           <article
-            className="flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xl"
+            className="flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-[20px] bg-white shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-start justify-between gap-4 border-b border-slate-200 px-6 py-4">
+            <div className="flex items-start justify-between gap-4 border-b border-black/[0.08] px-4 py-4 sm:px-6">
               <div>
-                <div className="flex items-center gap-2 text-xs text-slate-500">
-                  <span className="font-medium text-[#1D4ED8]">{selectedArticle.category}</span>
+                <div className="flex items-center gap-2 text-[12px] font-medium text-[#6E6E73]">
+                  <span className="text-[#0071E3]">{selectedArticle.category}</span>
                   <span aria-hidden="true">·</span>
                   <time className="tabular-nums">
                     {formatNewsDate(selectedArticle.createdAtMs, language)}
                   </time>
                 </div>
-                <h3 className="font-display mt-1 text-xl font-bold text-slate-950">
+                <h3 className="type-title-2 mt-1 text-[#1D1D1F]">
                   {selectedArticle.title}
                 </h3>
               </div>
@@ -250,13 +248,13 @@ export function NewsSection({ language, refreshSignal = 0, fullPage = false }: N
                 type="button"
                 onClick={() => setSelectedArticle(null)}
                 aria-label="Close"
-                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100"
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] text-[#515158] hover:bg-[#F5F5F7] hover:text-[#1D1D1F]"
               >
-                <X className="h-5 w-5" />
+                <X className="h-5 w-5" strokeWidth={1.75} />
               </button>
             </div>
 
-            <div className="flex-1 overflow-y-auto px-6 py-5">
+            <div className="flex-1 overflow-y-auto px-4 py-6 sm:px-6">
               {selectedArticle.imageUrl &&
                 isValidHttpsUrl(selectedArticle.imageUrl) &&
                 !failedImages[selectedArticle.id] && (
@@ -264,13 +262,13 @@ export function NewsSection({ language, refreshSignal = 0, fullPage = false }: N
                     src={selectedArticle.imageUrl}
                     alt={selectedArticle.title}
                     referrerPolicy="no-referrer"
-                    className="mb-5 max-h-72 w-full rounded-lg border border-slate-200 object-cover"
+                    className="mb-6 max-h-72 w-full rounded-[12px] object-cover"
                   />
                 )}
-              <p className="text-sm font-medium leading-relaxed text-slate-800">
+              <p className="type-body font-medium text-[#1D1D1F]">
                 {selectedArticle.summary}
               </p>
-              <div className="mt-4 space-y-3 whitespace-pre-line text-sm leading-relaxed text-slate-700">
+              <div className="type-body mt-4 space-y-3 whitespace-pre-line text-[#515158]">
                 {selectedArticle.content}
               </div>
             </div>

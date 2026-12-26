@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { AlertCircle, CheckCircle2, PhoneCall } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Phone } from 'lucide-react';
 import { BRANCHES, BRAND_INFO, DIRECTIONS, UI_COPY } from '@/src/data/topexData';
 import { submitAdmissionApplication } from '@/src/services/firebase';
 import {
@@ -179,52 +179,44 @@ export function ApplicationForm({
   return (
     <section
       id="apply"
-      className={`border-b border-slate-200 bg-[#F7F8FA] ${
-        fullPage ? 'py-12 sm:py-16' : 'py-14 sm:py-16 lg:py-20'
-      }`}
+      className={`border-t border-black/[0.06] bg-white ${fullPage ? 'py-10 sm:py-16 lg:py-20' : 'py-12 sm:py-16 lg:py-20'}`}
     >
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10">
-          <div className="lg:col-span-5">
+      <div className="topex-container">
+        <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-12">
+          <div className="flex flex-col items-start gap-4 lg:col-span-5">
             {fullPage ? (
-              <h1 className="font-display text-balance text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">
-                {copy.title}
-              </h1>
+              <h1 className="type-large-title text-[#1D1D1F]">{copy.title}</h1>
             ) : (
-              <h2 className="font-display text-balance text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">
-                {copy.title}
-              </h2>
+              <h2 className="type-title-1 text-[#1D1D1F]">{copy.title}</h2>
             )}
-            <p className="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base">
-              {copy.subtitle}
-            </p>
+            <p className="type-body max-w-md text-[#515158]">{copy.subtitle}</p>
 
-            <dl className="mt-7 space-y-4 border-t border-slate-200 pt-6 text-sm">
+            <dl className="mt-2 grid w-full max-w-md grid-cols-1 gap-4 border-t border-black/[0.08] pt-4 sm:grid-cols-2">
               <div>
-                <dt className="text-xs font-medium text-slate-500">
+                <dt className="type-footnote text-[#6E6E73]">
                   {language === 'uz'
                     ? 'Kirish imtihoni'
                     : language === 'de'
                     ? 'Aufnahmeprüfung'
                     : 'Вступительный экзамен'}
                 </dt>
-                <dd className="mt-1 font-medium text-slate-900">
+                <dd className="type-callout mt-1 font-medium text-[#1D1D1F]">
                   {language === 'uz'
                     ? 'Matematika va ona tili (yozma)'
                     : language === 'de'
-                    ? 'Mathematik und Muttersprache (schriftlich)'
+                    ? 'Mathematik und Muttersprache'
                     : 'Математика и родной язык (письменно)'}
                 </dd>
               </div>
               <div>
-                <dt className="text-xs font-medium text-slate-500">
+                <dt className="type-footnote text-[#6E6E73]">
                   {language === 'uz'
                     ? 'Natijalar muddati'
                     : language === 'de'
                     ? 'Ergebnisrückmeldung'
                     : 'Срок объявления результатов'}
                 </dt>
-                <dd className="mt-1 font-medium text-slate-900">
+                <dd className="type-callout mt-1 font-medium text-[#1D1D1F]">
                   {language === 'uz'
                     ? '3 ish kuni ichida'
                     : language === 'de'
@@ -232,53 +224,39 @@ export function ApplicationForm({
                     : 'В течение 3 рабочих дней'}
                 </dd>
               </div>
-              <div>
-                <dt className="text-xs font-medium text-slate-500">
-                  {language === 'uz'
-                    ? 'Qabul komissiyasi'
-                    : language === 'de'
-                    ? 'Zulassungsstelle'
-                    : 'Приёмная комиссия'}
-                </dt>
-                <dd className="mt-2">
-                  <a
-                    href={`tel:${BRAND_INFO.phones[0].replace(/\s+/g, '')}`}
-                    className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-900 transition-colors hover:border-[#1D4ED8] hover:text-[#1D4ED8]"
-                  >
-                    <PhoneCall className="h-4 w-4 text-[#1D4ED8]" aria-hidden="true" />
-                    <span>{nav.call}</span>
-                  </a>
-                </dd>
-              </div>
             </dl>
+
+            <a
+              href={`tel:${BRAND_INFO.phones[0].replace(/\s+/g, '')}`}
+              className="btn-press mt-2 inline-flex h-11 items-center gap-2 rounded-[10px] bg-[#F5F5F7] px-5 text-[14px] font-medium text-[#1D1D1F] hover:bg-[#ECEEF2]"
+            >
+              <Phone className="h-4 w-4 text-[#0071E3]" strokeWidth={1.75} aria-hidden="true" />
+              <span>{nav.call}</span>
+            </a>
           </div>
 
           <div className="lg:col-span-7">
-            <div className="rounded-xl border border-slate-200 bg-white p-6 sm:p-8">
+            <div className="rounded-[20px] bg-[#F5F5F7] p-4 ring-1 ring-black/[0.05] sm:p-8">
               {submittedRef ? (
                 <div className="py-4">
-                  <div className="flex items-center gap-3 text-emerald-700">
-                    <CheckCircle2 className="h-6 w-6 shrink-0" />
-                    <h3 className="font-display text-xl font-bold text-slate-950">
-                      {copy.successTitle}
-                    </h3>
+                  <div className="flex items-center gap-3 text-emerald-600">
+                    <CheckCircle2 className="h-6 w-6 shrink-0" strokeWidth={1.75} />
+                    <h3 className="type-title-2 text-[#1D1D1F]">{copy.successTitle}</h3>
                   </div>
-                  <p className="mt-3 text-sm leading-relaxed text-slate-600">
-                    {copy.successBody}
-                  </p>
-                  <p className="font-mono-num mt-3 text-xs text-slate-500">
+                  <p className="type-body mt-3 text-[#515158]">{copy.successBody}</p>
+                  <p className="font-mono-num mt-3 text-[12px] text-[#6E6E73]">
                     ID: {submittedRef}
                   </p>
                   <button
                     type="button"
                     onClick={() => setSubmittedRef(null)}
-                    className="mt-6 min-h-[42px] rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-800 hover:bg-slate-50"
+                    className="btn-press mt-6 h-11 rounded-[10px] bg-white px-5 text-[14px] font-medium text-[#1D1D1F] ring-1 ring-black/[0.08] hover:bg-[#ECEEF2]"
                   >
                     {copy.newAppBtn}
                   </button>
                 </div>
               ) : (
-                <form onSubmit={handleSubmit} className="space-y-5" noValidate>
+                <form onSubmit={handleSubmit} className="space-y-4" noValidate>
                   <div className="hidden" aria-hidden="true">
                     <label htmlFor="website_url">Website</label>
                     <input
@@ -292,9 +270,9 @@ export function ApplicationForm({
                     />
                   </div>
 
-                  <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
-                      <label htmlFor="app-fullname" className="block text-xs font-semibold text-slate-700">
+                      <label htmlFor="app-fullname" className="type-caption block font-medium text-[#1D1D1F]">
                         {copy.nameLabel}
                       </label>
                       <input
@@ -305,12 +283,12 @@ export function ApplicationForm({
                         value={fullName}
                         onChange={(e) => setFullName(e.target.value)}
                         placeholder={copy.namePlaceholder}
-                        className="mt-1.5 min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1D4ED8] focus:outline-none"
+                        className="mt-1.5 h-12 w-full rounded-[12px] border border-black/[0.12] bg-white px-4 text-[15px] text-[#1D1D1F] placeholder:text-[#6E6E73] focus:border-[#0071E3] focus:outline-none focus:ring-2 focus:ring-[#0071E3]/20"
                       />
                     </div>
 
                     <div>
-                      <label htmlFor="app-phone" className="block text-xs font-semibold text-slate-700">
+                      <label htmlFor="app-phone" className="type-caption block font-medium text-[#1D1D1F]">
                         {copy.phoneLabel}
                       </label>
                       <input
@@ -322,21 +300,21 @@ export function ApplicationForm({
                         value={phone}
                         onChange={(e) => setPhone(normalizeUzPhone(e.target.value))}
                         placeholder="+998901234567"
-                        className="font-mono-num mt-1.5 min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1D4ED8] focus:outline-none"
+                        className="font-mono-num mt-1.5 h-12 w-full rounded-[12px] border border-black/[0.12] bg-white px-4 text-[15px] text-[#1D1D1F] placeholder:text-[#6E6E73] focus:border-[#0071E3] focus:outline-none focus:ring-2 focus:ring-[#0071E3]/20"
                       />
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
-                      <label htmlFor="app-direction" className="block text-xs font-semibold text-slate-700">
+                      <label htmlFor="app-direction" className="type-caption block font-medium text-[#1D1D1F]">
                         {copy.directionLabel}
                       </label>
                       <select
                         id="app-direction"
                         value={directionId}
                         onChange={(e) => setDirectionId(e.target.value)}
-                        className="mt-1.5 min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-[#1D4ED8] focus:outline-none"
+                        className="mt-1.5 h-12 w-full rounded-[12px] border border-black/[0.12] bg-white px-4 text-[14px] text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none focus:ring-2 focus:ring-[#0071E3]/20"
                       >
                         {DIRECTIONS.map((dir) => (
                           <option key={dir.id} value={dir.id}>
@@ -347,14 +325,14 @@ export function ApplicationForm({
                     </div>
 
                     <div>
-                      <label htmlFor="app-branch" className="block text-xs font-semibold text-slate-700">
+                      <label htmlFor="app-branch" className="type-caption block font-medium text-[#1D1D1F]">
                         {copy.branchLabel}
                       </label>
                       <select
                         id="app-branch"
                         value={branchId}
                         onChange={(e) => setBranchId(e.target.value as Branch['id'])}
-                        className="mt-1.5 min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-[#1D4ED8] focus:outline-none"
+                        className="mt-1.5 h-12 w-full rounded-[12px] border border-black/[0.12] bg-white px-4 text-[14px] text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none focus:ring-2 focus:ring-[#0071E3]/20"
                       >
                         {BRANCHES.map((b) => (
                           <option key={b.id} value={b.id}>
@@ -365,12 +343,12 @@ export function ApplicationForm({
                     </div>
                   </div>
 
-                  <label className="flex cursor-pointer items-start gap-2.5 text-xs text-slate-600">
+                  <label className="flex cursor-pointer items-start gap-2.5 text-[12px] leading-snug text-[#515158]">
                     <input
                       type="checkbox"
                       checked={consent}
                       onChange={(e) => setConsent(e.target.checked)}
-                      className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#1D4ED8] focus:ring-[#1D4ED8]"
+                      className="mt-0.5 h-4 w-4 rounded border-black/20 text-[#0071E3] focus:ring-[#0071E3]"
                     />
                     <span>{copy.consentLabel}</span>
                   </label>
@@ -378,9 +356,9 @@ export function ApplicationForm({
                   {errorMsg && (
                     <div
                       role="alert"
-                      className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-800"
+                      className="flex items-start gap-2 rounded-[12px] bg-red-50 px-4 py-3 text-[13px] font-medium text-red-700 ring-1 ring-red-200"
                     >
-                      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.75} />
                       <span>{errorMsg}</span>
                     </div>
                   )}
@@ -388,7 +366,7 @@ export function ApplicationForm({
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="min-h-[46px] w-full rounded-lg bg-[#1D4ED8] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1E40AF] disabled:cursor-not-allowed disabled:opacity-60"
+                    className="btn-press h-12 w-full rounded-[12px] bg-[#0071E3] px-6 text-[15px] font-medium text-white hover:bg-[#0062C4] disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {submitting ? copy.submitting : copy.submitBtn}
                   </button>

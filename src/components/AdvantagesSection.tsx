@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { FileCheck2, ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, FileCheck2 } from 'lucide-react';
 import { CAMPUS_IMAGES, UI_COPY } from '@/src/data/topexData';
 import { buildHref, navigateToRoute } from '@/src/utils/router';
 import type { Language } from '@/src/types';
@@ -14,50 +14,72 @@ export function AdvantagesSection({ language, onOpenLicenses }: AdvantagesSectio
   const copy = UI_COPY[language].advantages;
 
   return (
-    <section id="advantages" className="border-b border-slate-200 bg-white py-16 lg:py-20">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+    <section id="advantages" className="bg-white py-12 sm:py-16 lg:py-20">
+      <div className="topex-container">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-          <div>
-            <h2 className="font-display text-balance text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">
+          <div className="max-w-2xl">
+            <h2 className="type-title-1 text-[#1D1D1F]">
               {copy.title}
             </h2>
-            <p className="mt-2 max-w-2xl text-sm text-slate-600 sm:text-base">
+            <p className="type-body mt-2 text-[#515158] sm:mt-3">
               {copy.subtitle}
             </p>
           </div>
           <button
             type="button"
             onClick={onOpenLicenses}
-            className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-900 transition-colors duration-150 hover:border-[#1D4ED8] hover:text-[#1D4ED8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8]"
+            className="btn-press inline-flex h-11 shrink-0 items-center justify-center gap-2 self-start whitespace-nowrap rounded-[10px] bg-[#F5F5F7] px-4 text-[14px] font-medium text-[#1D1D1F] hover:bg-[#ECEEF2] sm:self-auto"
           >
-            <FileCheck2 className="h-4 w-4 text-[#1D4ED8]" aria-hidden="true" />
+            <FileCheck2 className="h-4 w-4 text-[#0071E3]" strokeWidth={1.75} aria-hidden="true" />
             <span>{copy.licenseBtn}</span>
           </button>
         </div>
 
-        {/* Priority Highlight: German Technical Academy in Yunusabad (Bogishamol 276) */}
-        <div className="mt-10 grid grid-cols-1 items-stretch overflow-hidden rounded-xl border border-slate-200 bg-[#0F172A] text-white lg:grid-cols-12">
+        {/* Clean 4-column neutral proof cards */}
+        <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {copy.items.map((item) => (
+            <article
+              key={item.num}
+              className="card-lift flex flex-col justify-between rounded-[16px] bg-[#F5F5F7] p-6 ring-1 ring-black/[0.04]"
+            >
+              <span className="font-mono-num text-[13px] font-semibold text-[#0071E3]">
+                {item.num}
+              </span>
+              <div className="mt-6">
+                <h3 className="type-headline text-[#1D1D1F]">
+                  {item.title}
+                </h3>
+                <p className="type-callout mt-2 text-[#515158]">
+                  {item.text}
+                </p>
+              </div>
+            </article>
+          ))}
+        </div>
+
+        {/* Priority Highlight: German Technical Academy in Yunusabad */}
+        <div className="mt-6 grid grid-cols-1 items-stretch overflow-hidden rounded-[20px] bg-[#F5F5F7] ring-1 ring-black/[0.05] lg:grid-cols-12">
           <div className="flex flex-col justify-between p-6 sm:p-8 lg:col-span-7">
             <div>
-              <p className="text-xs font-medium tracking-wide text-amber-400">
+              <p className="type-caption font-medium text-[#0071E3]">
                 {copy.germanBadge}
               </p>
-              <h3 className="font-display text-balance mt-2 text-2xl font-bold tracking-tight text-white sm:text-3xl">
+              <h3 className="type-title-2 mt-2 text-[#1D1D1F]">
                 {copy.germanTitle}
               </h3>
-              <p className="mt-4 max-w-xl text-sm leading-relaxed text-slate-300 sm:text-base">
+              <p className="type-body mt-3 max-w-xl text-[#515158]">
                 {copy.germanDesc}
               </p>
             </div>
 
-            <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-slate-800 pt-5">
-              <div className="text-xs text-slate-400">
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-black/[0.08] pt-4">
+              <div className="type-footnote text-[#6E6E73]">
                 <span>THD Deggendorf</span>
-                <span className="mx-2" aria-hidden="true">·</span>
+                <span className="mx-1.5" aria-hidden="true">·</span>
                 <span>telc</span>
-                <span className="mx-2" aria-hidden="true">·</span>
+                <span className="mx-1.5" aria-hidden="true">·</span>
                 <span>Klara Oppenheimer Schule</span>
-                <span className="mx-2" aria-hidden="true">·</span>
+                <span className="mx-1.5" aria-hidden="true">·</span>
                 <span>vhs</span>
               </div>
               <a
@@ -66,21 +88,21 @@ export function AdvantagesSection({ language, onOpenLicenses }: AdvantagesSectio
                   e.preventDefault();
                   navigateToRoute('/german-texnikum', language);
                 }}
-                className="inline-flex min-h-[42px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-amber-500 px-4 py-2 text-xs font-semibold text-slate-950 transition-colors hover:bg-amber-400"
+                className="btn-press inline-flex h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[10px] bg-[#0071E3] px-5 text-[14px] font-medium text-white hover:bg-[#0062C4]"
               >
                 <span>
                   {language === 'uz'
-                    ? 'Yunusobodga topshirish'
+                    ? 'Germaniya texnikumi'
                     : language === 'de'
                     ? 'Zum Deutschen Technikum'
                     : 'Подробнее о треке'}
                 </span>
-                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                <ArrowUpRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
               </a>
             </div>
           </div>
 
-          <div className="relative h-56 bg-slate-800 sm:h-72 lg:col-span-5 lg:h-auto">
+          <div className="relative aspect-[16/10] bg-[#ECEEF2] lg:col-span-5 lg:aspect-auto lg:h-full">
             {!imgFailed ? (
               <img
                 src={CAMPUS_IMAGES.german}
@@ -90,31 +112,11 @@ export function AdvantagesSection({ language, onOpenLicenses }: AdvantagesSectio
                 className="h-full w-full object-cover"
               />
             ) : (
-              <div className="flex h-full items-center justify-center p-6 text-center text-sm text-slate-400">
+              <div className="flex h-full items-center justify-center p-6 text-center text-[14px] text-[#515158]">
                 Topex × German Technical College · Yunusabad
               </div>
             )}
           </div>
-        </div>
-
-        {/* Numbered 4-column proof grid */}
-        <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {copy.items.map((item) => (
-            <article
-              key={item.num}
-              className="flex flex-col rounded-xl border border-slate-200 bg-[#F7F8FA] p-6"
-            >
-              <span className="font-mono-num text-xs font-medium text-[#1D4ED8]">
-                {item.num}.
-              </span>
-              <h3 className="font-display mt-3 text-base font-bold leading-snug text-slate-950">
-                {item.title}
-              </h3>
-              <p className="mt-2.5 text-sm leading-relaxed text-slate-600">
-                {item.text}
-              </p>
-            </article>
-          ))}
         </div>
       </div>
     </section>

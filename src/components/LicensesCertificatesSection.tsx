@@ -75,23 +75,17 @@ export function LicensesCertificatesSection({
   return (
     <section
       id="licenses"
-      className={`border-b border-slate-200 bg-white ${
-        fullPage ? 'py-12 sm:py-16' : 'py-14 sm:py-16 lg:py-20'
-      }`}
+      className={`border-t border-black/[0.06] bg-[#F5F5F7] ${fullPage ? 'py-10 sm:py-16' : 'py-12 sm:py-16 lg:py-20'}`}
     >
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+      <div className="topex-container">
         <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
           <div className="max-w-2xl">
             {fullPage ? (
-              <h1 className="font-display text-balance text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">
-                {copy.title}
-              </h1>
+              <h1 className="type-large-title text-[#1D1D1F]">{copy.title}</h1>
             ) : (
-              <h2 className="font-display text-balance text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">
-                {copy.title}
-              </h2>
+              <h2 className="type-title-1 text-[#1D1D1F]">{copy.title}</h2>
             )}
-            <p className="mt-2 text-sm text-slate-600 sm:text-base">{copy.subtitle}</p>
+            <p className="type-body mt-2 text-[#515158] sm:mt-3">{copy.subtitle}</p>
           </div>
 
           {!fullPage && (
@@ -101,51 +95,53 @@ export function LicensesCertificatesSection({
                 e.preventDefault();
                 navigateToRoute('/licenses', language);
               }}
-              className="inline-flex min-h-[42px] shrink-0 items-center gap-2 self-start whitespace-nowrap rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-800 transition-colors hover:border-[#1D4ED8] hover:text-[#1D4ED8] lg:self-auto"
+              className="btn-press inline-flex h-11 shrink-0 items-center gap-1.5 self-start whitespace-nowrap rounded-[10px] bg-white px-4 text-[14px] font-medium text-[#1D1D1F] ring-1 ring-black/[0.08] hover:bg-[#ECEEF2] lg:self-auto"
             >
               <span>{copy.viewAllBtn}</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              <ArrowRight className="h-4 w-4 text-[#0071E3]" strokeWidth={1.75} aria-hidden="true" />
             </a>
           )}
         </div>
 
-        {/* Category Tabs */}
-        <div
-          role="tablist"
-          aria-label={copy.title}
-          className="mt-8 inline-flex flex-wrap gap-1 rounded-lg border border-slate-200 bg-[#F7F8FA] p-1"
-        >
-          {tabs.map((tab) => {
-            const active = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setActiveTab(tab.id)}
-                className={`inline-flex min-h-[40px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-3.5 py-2 text-xs font-semibold transition-colors sm:text-sm ${
-                  active
-                    ? 'bg-[#1D4ED8] text-white'
-                    : 'text-slate-700 hover:bg-white hover:text-slate-950'
-                }`}
-              >
-                <span>{tab.label}</span>
-                <span
-                  className={`font-mono-num text-[11px] ${
-                    active ? 'text-blue-200' : 'text-slate-400'
+        {/* Segmented Category Tabs */}
+        <div className="no-scrollbar -mx-4 mt-6 flex overflow-x-auto px-4 sm:mt-8 lg:mx-0 lg:px-0">
+          <div
+            role="tablist"
+            aria-label={copy.title}
+            className="inline-flex shrink-0 items-center gap-1 rounded-[12px] bg-[#ECEEF2] p-1"
+          >
+            {tabs.map((tab) => {
+              const active = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`btn-press inline-flex min-h-[36px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[8px] px-3 py-1.5 text-[13px] font-medium transition-colors ${
+                    active
+                      ? 'bg-white text-[#1D1D1F] shadow-sm'
+                      : 'text-[#515158] hover:text-[#1D1D1F]'
                   }`}
                 >
-                  {tab.count}
-                </span>
-              </button>
-            );
-          })}
+                  <span>{tab.label}</span>
+                  <span
+                    className={`font-mono-num text-[11px] ${
+                      active ? 'text-[#0071E3]' : 'text-[#6E6E73]'
+                    }`}
+                  >
+                    {tab.count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         {/* Tab Panel: State Licenses */}
         {activeTab === 'licenses' && (
-          <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mobile-rail mt-6 grid grid-cols-1 gap-4 sm:mt-8 sm:grid-cols-2 lg:grid-cols-4">
             {LICENSE_DOCUMENTS.map((doc, idx) => (
               <button
                 key={doc.id}
@@ -157,27 +153,27 @@ export function LicensesCertificatesSection({
                     url: doc.url,
                   })
                 }
-                className="group flex h-full flex-col overflow-hidden rounded-xl border border-slate-200 bg-[#F7F8FA] text-left transition-colors hover:border-[#1D4ED8]/60"
+                className="card-lift group flex h-full flex-col overflow-hidden rounded-[16px] bg-white text-left ring-1 ring-black/[0.05]"
               >
-                <div className="aspect-[4/5] w-full overflow-hidden border-b border-slate-200 bg-white p-2">
+                <div className="aspect-[4/5] w-full overflow-hidden bg-[#ECEEF2] p-2">
                   <img
                     src={doc.url}
                     alt={doc.title[language]}
                     referrerPolicy="no-referrer"
-                    className="h-full w-full rounded object-cover object-top transition-transform duration-300 group-hover:scale-[1.02]"
+                    className="h-full w-full rounded-[10px] bg-white object-cover object-top transition-transform duration-300 group-hover:scale-[1.02]"
                   />
                 </div>
                 <div className="flex flex-1 flex-col justify-between p-4">
                   <div>
-                    <p className="font-mono-num text-[11px] font-semibold text-[#1D4ED8]">
+                    <p className="font-mono-num text-[12px] font-medium text-[#6E6E73]">
                       0{idx + 1} · Topex Texnikum
                     </p>
-                    <h3 className="font-display mt-1 text-sm font-bold leading-snug text-slate-950">
+                    <h3 className="mt-1 text-[14px] font-semibold leading-snug text-[#1D1D1F]">
                       {doc.title[language]}
                     </h3>
                   </div>
-                  <span className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-[#1D4ED8]">
-                    <FileCheck2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span className="mt-4 inline-flex items-center gap-1.5 text-[13px] font-medium text-[#0071E3]">
+                    <FileCheck2 className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                     <span>{copy.openDoc}</span>
                   </span>
                 </div>
@@ -188,17 +184,17 @@ export function LicensesCertificatesSection({
 
         {/* Tab Panel: Student or Teacher Certificates */}
         {activeTab !== 'licenses' && (
-          <div className="mt-6">
+          <div className="mt-6 sm:mt-8">
             {activeCerts.length === 0 ? (
-              <div className="rounded-xl border border-slate-200 bg-[#F7F8FA] p-8 text-sm text-slate-600">
+              <div className="rounded-[16px] bg-white p-8 text-[15px] text-[#515158] ring-1 ring-black/[0.05]">
                 {copy.empty}
               </div>
             ) : (
-              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
                 {activeCerts.map((cert) => (
                   <article
                     key={cert.id}
-                    className="flex h-full flex-col justify-between overflow-hidden rounded-xl border border-slate-200 bg-[#F7F8FA] transition-colors hover:border-slate-300"
+                    className="card-lift flex h-full flex-col justify-between overflow-hidden rounded-[16px] bg-white ring-1 ring-black/[0.05]"
                   >
                     <div>
                       {cert.imageUrl && isValidHttpsUrl(cert.imageUrl) ? (
@@ -211,7 +207,7 @@ export function LicensesCertificatesSection({
                               url: cert.imageUrl!,
                             })
                           }
-                          className="block aspect-[16/10] w-full overflow-hidden border-b border-slate-200 bg-white"
+                          className="block aspect-[16/10] w-full overflow-hidden bg-[#ECEEF2]"
                         >
                           <img
                             src={cert.imageUrl}
@@ -221,36 +217,36 @@ export function LicensesCertificatesSection({
                           />
                         </button>
                       ) : (
-                        <div className="flex aspect-[16/10] w-full items-center justify-center border-b border-slate-200 bg-slate-100">
+                        <div className="flex aspect-[16/10] w-full items-center justify-center bg-[#EFF6FF]">
                           {cert.type === 'teacher' ? (
-                            <GraduationCap className="h-10 w-10 text-slate-400" />
+                            <GraduationCap className="h-10 w-10 text-[#0071E3]" strokeWidth={1.5} />
                           ) : (
-                            <Award className="h-10 w-10 text-slate-400" />
+                            <Award className="h-10 w-10 text-[#0071E3]" strokeWidth={1.5} />
                           )}
                         </div>
                       )}
 
-                      <div className="p-5">
-                        <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold text-[#1D4ED8]">
-                          <span className="font-mono-num">{cert.issueYear}</span>
+                      <div className="p-4 sm:p-6">
+                        <div className="flex flex-wrap items-center gap-1.5 text-[12px] font-medium text-[#6E6E73]">
+                          <span className="font-mono-num text-[#0071E3]">{cert.issueYear}</span>
                           <span aria-hidden="true">·</span>
                           <span className="truncate">{cert.issuer}</span>
                         </div>
-                        <h3 className="font-display mt-1.5 text-base font-bold leading-snug text-slate-950">
+                        <h3 className="type-headline mt-2 text-[#1D1D1F]">
                           {cert.title}
                         </h3>
-                        <p className="mt-1.5 text-xs font-semibold text-slate-800">
+                        <p className="mt-1 text-[13px] font-medium text-[#1D1D1F]">
                           {cert.recipientName}
                         </p>
                         {cert.description && (
-                          <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-slate-600">
+                          <p className="type-callout mt-2 line-clamp-3 text-[#515158]">
                             {cert.description}
                           </p>
                         )}
                       </div>
                     </div>
 
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 bg-white px-5 py-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-black/[0.06] px-4 py-3 sm:px-6">
                       {cert.imageUrl && isValidHttpsUrl(cert.imageUrl) ? (
                         <button
                           type="button"
@@ -261,13 +257,13 @@ export function LicensesCertificatesSection({
                               url: cert.imageUrl!,
                             })
                           }
-                          className="inline-flex min-h-[34px] items-center gap-1.5 text-xs font-semibold text-[#1D4ED8] hover:text-[#1E40AF]"
+                          className="inline-flex min-h-[36px] items-center gap-1.5 text-[13px] font-medium text-[#0071E3] hover:text-[#0062C4]"
                         >
-                          <Award className="h-3.5 w-3.5" aria-hidden="true" />
+                          <Award className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                           <span>{copy.openDoc}</span>
                         </button>
                       ) : (
-                        <span className="text-xs text-slate-400">{cert.issueYear}</span>
+                        <span className="text-[12px] text-[#6E6E73]">{cert.issueYear}</span>
                       )}
 
                       {cert.type === 'teacher' && cert.teacherId && (
@@ -277,10 +273,10 @@ export function LicensesCertificatesSection({
                             e.preventDefault();
                             navigateToRoute(`/teachers/${cert.teacherId}`, language);
                           }}
-                          className="inline-flex min-h-[34px] items-center gap-1 text-xs font-semibold text-slate-700 hover:text-[#1D4ED8]"
+                          className="inline-flex min-h-[36px] items-center gap-1 text-[13px] font-medium text-[#1D1D1F] hover:text-[#0071E3]"
                         >
                           <span>{copy.teacherLink}</span>
-                          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                          <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
                         </a>
                       )}
                     </div>
@@ -298,21 +294,21 @@ export function LicensesCertificatesSection({
           role="dialog"
           aria-modal="true"
           aria-label={previewDoc.title}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
           onClick={() => setPreviewDoc(null)}
         >
           <div
-            className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xl"
+            className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-[20px] bg-white shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-start justify-between gap-4 border-b border-slate-200 px-5 py-4">
+            <div className="flex items-start justify-between gap-4 border-b border-black/[0.08] px-4 py-4 sm:px-6">
               <div className="min-w-0">
                 {previewDoc.subtitle && (
-                  <p className="truncate text-xs font-medium text-[#1D4ED8]">
+                  <p className="type-caption truncate font-medium text-[#0071E3]">
                     {previewDoc.subtitle}
                   </p>
                 )}
-                <h3 className="font-display text-base font-bold text-slate-950">
+                <h3 className="type-headline mt-0.5 text-[#1D1D1F]">
                   {previewDoc.title}
                 </h3>
               </div>
@@ -320,26 +316,26 @@ export function LicensesCertificatesSection({
                 type="button"
                 onClick={() => setPreviewDoc(null)}
                 aria-label="Close"
-                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100"
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] text-[#515158] hover:bg-[#F5F5F7] hover:text-[#1D1D1F]"
               >
-                <X className="h-5 w-5" />
+                <X className="h-5 w-5" strokeWidth={1.75} />
               </button>
             </div>
-            <div className="flex flex-1 flex-col items-center overflow-y-auto bg-slate-100 p-5">
+            <div className="flex flex-1 flex-col items-center overflow-y-auto bg-[#F5F5F7] p-4 sm:p-6">
               <img
                 src={previewDoc.url}
                 alt={previewDoc.title}
                 referrerPolicy="no-referrer"
-                className="max-h-[66vh] w-auto rounded-lg border border-slate-200 bg-white object-contain"
+                className="max-h-[66vh] w-auto rounded-[12px] bg-white object-contain shadow-sm"
               />
               <a
                 href={previewDoc.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-[#1D4ED8] hover:underline"
+                className="mt-4 inline-flex min-h-[40px] items-center gap-1.5 text-[13px] font-medium text-[#0071E3] hover:underline"
               >
                 <span>{copy.openDoc}</span>
-                <ExternalLink className="h-3.5 w-3.5" />
+                <ExternalLink className="h-4 w-4" strokeWidth={1.75} />
               </a>
             </div>
           </div>

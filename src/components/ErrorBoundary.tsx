@@ -22,24 +22,24 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   render() {
     if (this.state.hasError) {
       return (
-        <div className="mx-auto my-12 max-w-xl rounded-xl border border-red-200 bg-white p-6 text-center">
-          <h2 className="font-display text-lg font-bold text-slate-950">
+        <div className="mx-auto my-16 max-w-lg rounded-[20px] bg-[#F5F5F7] p-8 text-center ring-1 ring-black/[0.06]">
+          <h2 className="type-title-2 text-[#1D1D1F]">
             Произошла непредвиденная ошибка
           </h2>
-          <p className="mt-2 text-sm text-slate-600">
+          <p className="type-callout mt-2 text-[#515158]">
             Обновите страницу или свяжитесь с приёмной комиссией.
           </p>
-          <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="rounded-lg bg-[#1D4ED8] px-4 py-2 text-sm font-medium text-white hover:bg-[#1E40AF]"
+              className="btn-press h-11 rounded-[10px] bg-[#0071E3] px-5 text-[14px] font-medium text-white hover:bg-[#0062C4]"
             >
               Обновить страницу
             </button>
             <a
               href="tel:+998555884477"
-              className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-800 hover:bg-slate-50"
+              className="btn-press inline-flex h-11 items-center justify-center rounded-[10px] bg-white px-5 text-[14px] font-medium text-[#1D1D1F] ring-1 ring-black/[0.08] hover:bg-[#ECEEF2]"
             >
               Позвонить
             </a>

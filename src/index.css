@@ -2,14 +2,45 @@
 
 @layer base {
   :root {
-    --font-display: 'Manrope', system-ui, -apple-system, sans-serif;
-    --font-body: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+    --font-display: 'Geologica', -apple-system, BlinkMacSystemFont, 'SF Pro Display', system-ui, sans-serif;
+    --font-body: 'Geologica', -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+    /* Apple HIG-inspired Neutral System + Single Blue Accent */
+    --accent: #0071E3;
+    --accent-hover: #0062C4;
+    --accent-active: #0054A8;
+    --accent-soft: #EFF6FF;
+    --accent-ring: rgba(0, 113, 227, 0.28);
+
+    --bg: #FFFFFF;
+    --bg-subtle: #F5F5F7;
+    --bg-muted: #ECEEF2;
+    --surface: #FFFFFF;
+
+    --label-primary: #1D1D1F;
+    --label-secondary: #515158;
+    --label-tertiary: #6E6E73;
+
+    --separator: rgba(29, 29, 31, 0.10);
+    --separator-strong: rgba(29, 29, 31, 0.16);
   }
 
   html {
     scroll-behavior: smooth;
     font-family: var(--font-body);
+    background: var(--bg);
+    color: var(--label-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    overflow-x: clip;
+  }
+
+  body {
+    overflow-x: clip;
+    background: var(--bg);
+    color: var(--label-primary);
   }
 
   h1, h2, h3, h4, .font-display {
@@ -20,6 +51,82 @@
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
   }
+
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
+  summary:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  summary {
+    cursor: pointer;
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  details[open] .accordion-plus {
+    transform: rotate(45deg);
+  }
+}
+
+/* Standardized Apple HIG-inspired Type Scale */
+.type-large-title {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4.4vw, 3rem);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.type-title-1 {
+  font-family: var(--font-display);
+  font-size: clamp(1.625rem, 2.8vw, 2.25rem);
+  font-weight: 600;
+  line-height: 1.14;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.type-title-2 {
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 1.8vw, 1.5rem);
+  font-weight: 600;
+  line-height: 1.24;
+  letter-spacing: -0.015em;
+}
+
+.type-headline {
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.32;
+  letter-spacing: -0.01em;
+}
+
+.type-body {
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+
+.type-callout {
+  font-size: 0.875rem;
+  line-height: 1.48;
+}
+
+.type-caption {
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.type-footnote {
+  font-size: 0.75rem;
+  line-height: 1.35;
 }
 
 .tabular-nums {
@@ -28,6 +135,88 @@
 
 .text-balance {
   text-wrap: balance;
+}
+
+/* Unified Interaction Feedback (<= 200ms, compositor-only) */
+.btn-press {
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    transform 120ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.btn-press:active {
+  transform: scale(0.985);
+}
+
+.card-lift {
+  transition:
+    transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 200ms ease,
+    border-color 180ms ease;
+}
+@media (hover: hover) {
+  .card-lift:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+  }
+}
+
+.accordion-plus {
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* 8pt-aligned responsive container */
+.topex-container {
+  max-width: 1280px;
+  margin-inline: auto;
+  padding-inline: 16px;
+}
+@media (min-width: 640px) {
+  .topex-container {
+    padding-inline: 24px;
+  }
+}
+@media (min-width: 1024px) {
+  .topex-container {
+    padding-inline: 32px;
+  }
+}
+
+/* Smooth Mobile Horizontal Snap Rail & Filter Bar */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .mobile-rail {
+    display: flex !important;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    gap: 16px !important;
+    margin-inline: -16px;
+    padding-inline: 16px;
+    padding-bottom: 8px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .mobile-rail::-webkit-scrollbar {
+    display: none;
+  }
+  .mobile-rail > * {
+    flex: 0 0 82%;
+    scroll-snap-align: start;
+  }
+}
+
+/* Safe area padding for sticky bottom bar on iOS/Android */
+.pb-safe {
+  padding-bottom: max(8px, env(safe-area-inset-bottom));
 }
 
 @keyframes marquee-scroll {
@@ -42,7 +231,7 @@
 @keyframes page-enter {
   0% {
     opacity: 0;
-    transform: translate3d(0, 8px, 0);
+    transform: translate3d(0, 6px, 0);
   }
   100% {
     opacity: 1;
@@ -51,7 +240,7 @@
 }
 
 .page-enter {
-  animation: page-enter 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: page-enter 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .marquee-track {
@@ -72,6 +261,11 @@
   }
   .page-enter {
     animation: none;
+  }
+  .btn-press,
+  .card-lift,
+  .accordion-plus {
+    transition: none;
   }
   .marquee-track {
     animation: none;

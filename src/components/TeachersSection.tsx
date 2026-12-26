@@ -21,6 +21,7 @@ import {
   fetchPublishedTeacherById,
   fetchPublishedTeachers,
 } from '@/src/services/firebase';
+import { IconFrame } from '@/src/components/SocialIcons';
 import { isValidHttpsUrl } from '@/src/security/validation';
 import { buildHref, navigateToRoute } from '@/src/utils/router';
 import type { CertificateRecord, Language, TeacherProfile } from '@/src/types';
@@ -112,25 +113,17 @@ export function TeachersSection({
   return (
     <section
       id="teachers"
-      className={`border-b border-slate-200 bg-white ${
-        fullPage ? 'py-12 sm:py-16' : 'py-14 sm:py-16 lg:py-20'
-      }`}
+      className={`bg-white ${fullPage ? 'py-10 sm:py-16' : 'py-12 sm:py-16 lg:py-20'}`}
     >
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+      <div className="topex-container">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-          <div>
+          <div className="max-w-2xl">
             {fullPage ? (
-              <h1 className="font-display text-balance text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">
-                {copy.title}
-              </h1>
+              <h1 className="type-large-title text-[#1D1D1F]">{copy.title}</h1>
             ) : (
-              <h2 className="font-display text-balance text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">
-                {copy.title}
-              </h2>
+              <h2 className="type-title-1 text-[#1D1D1F]">{copy.title}</h2>
             )}
-            <p className="mt-2 max-w-2xl text-sm text-slate-600 sm:text-base">
-              {copy.subtitle}
-            </p>
+            <p className="type-body mt-2 text-[#515158] sm:mt-3">{copy.subtitle}</p>
           </div>
 
           {!fullPage && (
@@ -140,56 +133,58 @@ export function TeachersSection({
                 e.preventDefault();
                 navigateToRoute('/teachers', language);
               }}
-              className="inline-flex min-h-[42px] shrink-0 items-center gap-2 whitespace-nowrap rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-800 transition-colors hover:border-[#1D4ED8] hover:text-[#1D4ED8]"
+              className="btn-press inline-flex h-11 shrink-0 items-center gap-1.5 self-start whitespace-nowrap rounded-[10px] bg-[#F5F5F7] px-4 text-[14px] font-medium text-[#1D1D1F] hover:bg-[#ECEEF2] sm:self-auto"
             >
               <span>{copy.viewAll}</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              <ArrowRight className="h-4 w-4 text-[#0071E3]" strokeWidth={1.75} aria-hidden="true" />
             </a>
           )}
         </div>
 
         {fullPage && (
-          <div className="mt-6 flex flex-wrap gap-1.5">
-            <button
-              type="button"
-              onClick={() => setSelectedDirectionFilter('all')}
-              className={`min-h-[38px] rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
-                selectedDirectionFilter === 'all'
-                  ? 'border-[#1D4ED8] bg-[#1D4ED8] text-white'
-                  : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
-              }`}
-            >
-              {UI_COPY[language].directions.filters.all}
-            </button>
-            {DIRECTIONS.map((d) => (
+          <div className="no-scrollbar -mx-4 mt-6 flex overflow-x-auto px-4 sm:mt-8 lg:mx-0 lg:flex-wrap lg:px-0">
+            <div className="inline-flex shrink-0 flex-nowrap gap-2 lg:flex-wrap">
               <button
-                key={d.id}
                 type="button"
-                onClick={() => setSelectedDirectionFilter(d.id)}
-                className={`min-h-[38px] rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
-                  selectedDirectionFilter === d.id
-                    ? 'border-[#1D4ED8] bg-[#1D4ED8] text-white'
-                    : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                onClick={() => setSelectedDirectionFilter('all')}
+                className={`btn-press h-9 shrink-0 whitespace-nowrap rounded-[10px] px-3 text-[13px] font-medium transition-colors ${
+                  selectedDirectionFilter === 'all'
+                    ? 'bg-[#0071E3] text-white'
+                    : 'bg-[#F5F5F7] text-[#515158] hover:bg-[#ECEEF2] hover:text-[#1D1D1F]'
                 }`}
               >
-                {d.title[language]}
+                {UI_COPY[language].directions.filters.all}
               </button>
-            ))}
+              {DIRECTIONS.map((d) => (
+                <button
+                  key={d.id}
+                  type="button"
+                  onClick={() => setSelectedDirectionFilter(d.id)}
+                  className={`btn-press h-9 shrink-0 whitespace-nowrap rounded-[10px] px-3 text-[13px] font-medium transition-colors ${
+                    selectedDirectionFilter === d.id
+                      ? 'bg-[#0071E3] text-white'
+                      : 'bg-[#F5F5F7] text-[#515158] hover:bg-[#ECEEF2] hover:text-[#1D1D1F]'
+                  }`}
+                >
+                  {d.title[language]}
+                </button>
+              ))}
+            </div>
           </div>
         )}
 
         {loading && teachers.length === 0 ? (
-          <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="h-80 animate-pulse rounded-xl bg-slate-100" />
+              <div key={i} className="h-80 animate-pulse rounded-[16px] bg-[#F5F5F7]" />
             ))}
           </div>
         ) : visibleTeachers.length === 0 ? (
-          <div className="mt-8 rounded-xl border border-slate-200 bg-[#F7F8FA] p-8 text-sm text-slate-600">
+          <div className="mt-8 rounded-[16px] bg-[#F5F5F7] p-8 text-[15px] text-[#515158]">
             {copy.empty}
           </div>
         ) : (
-          <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:mt-10 lg:grid-cols-4">
+          <div className="mobile-rail mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {visibleTeachers.map((teacher, idx) => {
               const dir = DIRECTIONS.find((d) => d.id === teacher.directionId);
               const useCustomUrl =
@@ -209,10 +204,10 @@ export function TeachersSection({
                     e.preventDefault();
                     navigateToRoute(`/teachers/${teacher.id}`, language);
                   }}
-                  className="group flex h-full flex-col justify-between overflow-hidden rounded-xl border border-slate-200 bg-[#F7F8FA] transition-colors hover:border-[#1D4ED8]/50"
+                  className="card-lift group flex h-full flex-col justify-between overflow-hidden rounded-[16px] bg-[#F5F5F7] ring-1 ring-black/[0.04]"
                 >
                   <div>
-                    <div className="aspect-[4/4.2] w-full overflow-hidden border-b border-slate-200 bg-slate-200">
+                    <div className="aspect-[4/4.2] w-full overflow-hidden bg-[#ECEEF2]">
                       <img
                         src={imgSrc}
                         alt={teacher.fullName}
@@ -224,38 +219,38 @@ export function TeachersSection({
                       />
                     </div>
 
-                    <div className="p-5">
-                      <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-medium text-slate-500">
-                        <span className="font-mono-num text-[#1D4ED8]">
+                    <div className="p-4">
+                      <div className="flex flex-wrap items-center gap-1.5 text-[12px] font-medium text-[#6E6E73]">
+                        <span className="font-mono-num text-[#0071E3]">
                           {copy.expLabel}: {teacher.experienceYears} {copy.yearsSuffix}
                         </span>
                         <span aria-hidden="true">·</span>
                         <span>{formatLangLabel(teacher.teachingLanguage)}</span>
                       </div>
-                      <h3 className="font-display mt-1.5 text-lg font-bold leading-snug text-slate-950 transition-colors group-hover:text-[#1D4ED8]">
+                      <h3 className="type-headline mt-2 text-[#1D1D1F] transition-colors group-hover:text-[#0071E3]">
                         {teacher.fullName}
                       </h3>
-                      <p className="mt-1 text-xs font-semibold text-slate-700">
+                      <p className="type-caption mt-1 font-medium text-[#1D1D1F]">
                         {teacher.roleTitle}
                       </p>
                       {dir && (
-                        <p className="mt-1 text-xs text-slate-500">{dir.title[language]}</p>
+                        <p className="type-footnote mt-1 text-[#6E6E73]">{dir.title[language]}</p>
                       )}
-                      <p className="mt-3 line-clamp-3 text-xs leading-relaxed text-slate-600">
+                      <p className="type-caption mt-2 line-clamp-2 text-[#515158]">
                         {teacher.bio}
                       </p>
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between border-t border-slate-200 bg-white px-5 py-3 text-xs font-semibold text-[#1D4ED8]">
+                  <div className="flex items-center justify-between border-t border-black/[0.06] px-4 py-3 text-[13px] font-medium text-[#0071E3]">
                     <span className="inline-flex items-center gap-1.5">
-                      <Award className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      <Award className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                       <span>
                         {copy.profileBtn}
                         {certCount > 0 ? ` (${certCount})` : ''}
                       </span>
                     </span>
-                    <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                    <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" strokeWidth={1.75} />
                   </div>
                 </a>
               );
@@ -340,9 +335,9 @@ export function TeacherDetailPage({
 
   if (loading) {
     return (
-      <section className="bg-[#F7F8FA] py-16">
-        <div className="mx-auto max-w-5xl px-4 sm:px-6">
-          <div className="h-72 animate-pulse rounded-xl bg-slate-200" />
+      <section className="bg-[#F5F5F7] py-12">
+        <div className="topex-container">
+          <div className="h-80 animate-pulse rounded-[20px] bg-white" />
         </div>
       </section>
     );
@@ -350,18 +345,16 @@ export function TeacherDetailPage({
 
   if (!teacher) {
     return (
-      <section className="bg-[#F7F8FA] py-16">
-        <div className="mx-auto max-w-4xl px-4 sm:px-6">
-          <div className="rounded-xl border border-slate-200 bg-white p-8 text-center">
-            <h1 className="font-display text-2xl font-bold text-slate-950">
-              {copy.empty}
-            </h1>
+      <section className="bg-[#F5F5F7] py-16">
+        <div className="topex-container max-w-2xl">
+          <div className="rounded-[20px] bg-white p-8 text-center ring-1 ring-black/[0.05]">
+            <h1 className="type-title-2 text-[#1D1D1F]">{copy.empty}</h1>
             <button
               type="button"
               onClick={() => navigateToRoute('/teachers', language)}
-              className="mt-5 inline-flex min-h-[42px] items-center gap-2 rounded-lg bg-[#1D4ED8] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1E40AF]"
+              className="btn-press mt-6 inline-flex h-11 items-center gap-2 rounded-[10px] bg-[#0071E3] px-5 text-[14px] font-medium text-white hover:bg-[#0062C4]"
             >
-              <ArrowLeft className="h-4 w-4" />
+              <ArrowLeft className="h-4 w-4" strokeWidth={1.75} />
               <span>{copy.backToAll}</span>
             </button>
           </div>
@@ -377,37 +370,37 @@ export function TeacherDetailPage({
       : getTeacherPortraitFallback(teacher.directionId, teacher.displayOrder || 0);
 
   return (
-    <div className="page-enter bg-[#F7F8FA]">
-      <section className="border-b border-slate-200 bg-white py-12 sm:py-16">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+    <div className="page-enter bg-white">
+      <section className="bg-white py-8 sm:py-12">
+        <div className="topex-container">
           <a
             href={buildHref('/teachers', language)}
             onClick={(e) => {
               e.preventDefault();
               navigateToRoute('/teachers', language);
             }}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1D4ED8] hover:underline"
+            className="inline-flex min-h-[36px] items-center gap-1.5 text-[14px] font-medium text-[#0071E3] hover:text-[#0062C4]"
           >
-            <ArrowLeft className="h-3.5 w-3.5" />
+            <ArrowLeft className="h-4 w-4" strokeWidth={1.75} />
             <span>{copy.backToAll}</span>
           </a>
 
-          <div className="mt-6 grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
+          <div className="mt-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-12 lg:gap-8">
             <div className="lg:col-span-4">
-              <div className="overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
+              <div className="overflow-hidden rounded-[20px] bg-[#F5F5F7] ring-1 ring-black/[0.05]">
                 <img
                   src={portraitSrc}
                   alt={teacher.fullName}
                   referrerPolicy="no-referrer"
                   onError={() => setPhotoFailed(true)}
-                  className="aspect-[4/4.5] w-full object-cover object-top"
+                  className="aspect-[4/4.4] w-full object-cover object-top"
                 />
               </div>
             </div>
 
             <div className="lg:col-span-8">
-              <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#1D4ED8]">
-                <span className="font-mono-num">
+              <div className="flex flex-wrap items-center gap-2 text-[13px] font-medium text-[#6E6E73]">
+                <span className="font-mono-num text-[#0071E3]">
                   {copy.expLabel}: {teacher.experienceYears} {copy.yearsSuffix}
                 </span>
                 <span aria-hidden="true">·</span>
@@ -418,7 +411,7 @@ export function TeacherDetailPage({
                     <button
                       type="button"
                       onClick={() => navigateToRoute(`/programs/${direction.slug}`, language)}
-                      className="underline decoration-blue-300 underline-offset-2 hover:text-[#1E40AF]"
+                      className="text-[#1D1D1F] underline decoration-black/20 underline-offset-4 hover:text-[#0071E3]"
                     >
                       {direction.title[language]}
                     </button>
@@ -426,29 +419,23 @@ export function TeacherDetailPage({
                 )}
               </div>
 
-              <h1 className="font-display text-balance mt-2 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">
-                {teacher.fullName}
-              </h1>
-              <p className="mt-2 text-base font-semibold text-slate-700">
-                {teacher.roleTitle}
-              </p>
+              <h1 className="type-large-title mt-2 text-[#1D1D1F]">{teacher.fullName}</h1>
+              <p className="mt-2 text-[17px] font-medium text-[#515158]">{teacher.roleTitle}</p>
 
-              <div className="mt-6 rounded-xl border border-slate-200 bg-[#F7F8FA] p-5 sm:p-6">
-                <h2 className="font-display text-sm font-bold uppercase tracking-wide text-slate-500">
-                  {copy.bioTitle}
-                </h2>
-                <p className="mt-2.5 whitespace-pre-line text-sm leading-relaxed text-slate-800 sm:text-base">
-                  {teacher.bio}
-                </p>
+              <div className="mt-6 rounded-[16px] bg-[#F5F5F7] p-6 ring-1 ring-black/[0.04]">
+                <h2 className="type-caption font-semibold text-[#0071E3]">{copy.bioTitle}</h2>
+                <p className="type-body mt-2 whitespace-pre-line text-[#1D1D1F]">{teacher.bio}</p>
               </div>
 
               {(teacher.diplomaTitle || teacher.diplomaUrl) && (
-                <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-blue-200 bg-blue-50/60 p-4 sm:p-5">
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-4 rounded-[16px] bg-white p-4 ring-1 ring-black/[0.08]">
                   <div className="flex items-start gap-3">
-                    <GraduationCap className="mt-0.5 h-5 w-5 shrink-0 text-[#1D4ED8]" />
+                    <IconFrame tone="accent" size="md">
+                      <GraduationCap className="h-5 w-5" strokeWidth={1.75} />
+                    </IconFrame>
                     <div>
-                      <p className="text-xs font-semibold text-[#1D4ED8]">{copy.diplomaBtn}</p>
-                      <p className="mt-0.5 text-sm font-semibold text-slate-900">
+                      <p className="type-footnote font-medium text-[#0071E3]">{copy.diplomaBtn}</p>
+                      <p className="type-callout mt-0.5 font-semibold text-[#1D1D1F]">
                         {teacher.diplomaTitle || teacher.roleTitle}
                       </p>
                     </div>
@@ -463,9 +450,9 @@ export function TeacherDetailPage({
                           subtitle: teacher.fullName,
                         })
                       }
-                      className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-[#1D4ED8] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1E40AF]"
+                      className="btn-press inline-flex h-10 items-center gap-2 rounded-[10px] bg-[#0071E3] px-4 text-[13px] font-medium text-white hover:bg-[#0062C4]"
                     >
-                      <Award className="h-4 w-4" />
+                      <Award className="h-4 w-4" strokeWidth={1.75} />
                       <span>{UI_COPY[language].licenses.openDoc}</span>
                     </button>
                   )}
@@ -476,78 +463,68 @@ export function TeacherDetailPage({
         </div>
       </section>
 
-      {/* Structured Profile Details */}
-      <section className="py-12 sm:py-16">
-        <div className="mx-auto max-w-6xl space-y-8 px-4 sm:px-6">
+      <section className="border-t border-black/[0.06] bg-[#F5F5F7] py-12 sm:py-16">
+        <div className="topex-container space-y-8">
           {(teacher.education || teacher.subjects || teacher.achievements) && (
-            <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
               {teacher.education && (
-                <article className="rounded-xl border border-slate-200 bg-white p-6">
-                  <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-[#1D4ED8]">
-                    <GraduationCap className="h-4 w-4" aria-hidden="true" />
+                <article className="rounded-[16px] bg-white p-6 ring-1 ring-black/[0.05]">
+                  <div className="flex items-center gap-2 text-[13px] font-semibold text-[#0071E3]">
+                    <GraduationCap className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                     <span>{copy.educationTitle}</span>
                   </div>
-                  <p className="mt-3 text-sm leading-relaxed text-slate-800">
-                    {teacher.education}
-                  </p>
+                  <p className="type-callout mt-3 text-[#1D1D1F]">{teacher.education}</p>
                 </article>
               )}
 
               {teacher.subjects && (
-                <article className="rounded-xl border border-slate-200 bg-white p-6">
-                  <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-[#1D4ED8]">
-                    <BookOpen className="h-4 w-4" aria-hidden="true" />
+                <article className="rounded-[16px] bg-white p-6 ring-1 ring-black/[0.05]">
+                  <div className="flex items-center gap-2 text-[13px] font-semibold text-[#0071E3]">
+                    <BookOpen className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                     <span>{copy.subjectsTitle}</span>
                   </div>
-                  <p className="mt-3 text-sm leading-relaxed text-slate-800">
-                    {teacher.subjects}
-                  </p>
+                  <p className="type-callout mt-3 text-[#1D1D1F]">{teacher.subjects}</p>
                 </article>
               )}
 
               {teacher.achievements && (
-                <article className="rounded-xl border border-slate-200 bg-white p-6">
-                  <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-[#1D4ED8]">
-                    <Trophy className="h-4 w-4" aria-hidden="true" />
+                <article className="rounded-[16px] bg-[#EFF6FF] p-6 ring-1 ring-[#0071E3]/20">
+                  <div className="flex items-center gap-2 text-[13px] font-semibold text-[#0071E3]">
+                    <Trophy className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                     <span>{copy.achievementsTitle}</span>
                   </div>
-                  <p className="mt-3 text-sm leading-relaxed text-slate-800">
-                    {teacher.achievements}
-                  </p>
+                  <p className="type-callout mt-3 text-[#1D1D1F]">{teacher.achievements}</p>
                 </article>
               )}
             </div>
           )}
 
-          {/* Linked Teacher Certificates */}
           <div>
-            <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-              <h2 className="font-display text-2xl font-bold tracking-tight text-slate-950">
-                {copy.certificatesTitle}
-              </h2>
+            <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+              <h2 className="type-title-2 text-[#1D1D1F]">{copy.certificatesTitle}</h2>
               <button
                 type="button"
                 onClick={() => navigateToRoute('/licenses', language)}
-                className="inline-flex min-h-[38px] items-center gap-1.5 self-start text-xs font-semibold text-[#1D4ED8] hover:underline sm:self-auto"
+                className="inline-flex min-h-[36px] items-center gap-1.5 self-start text-[13px] font-medium text-[#0071E3] hover:text-[#0062C4] sm:self-auto"
               >
                 <span>{UI_COPY[language].licenses.viewAllBtn}</span>
-                <ArrowRight className="h-3.5 w-3.5" />
+                <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
               </button>
             </div>
 
             {certificates.length === 0 ? (
-              <div className="mt-4 rounded-xl border border-slate-200 bg-white p-6 text-sm text-slate-600">
+              <div className="mt-4 rounded-[16px] bg-white p-6 text-[14px] text-[#515158] ring-1 ring-black/[0.05]">
                 {copy.noCertificates}
               </div>
             ) : (
-              <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {certificates.map((cert) => (
                   <article
                     key={cert.id}
-                    className="flex h-full flex-col justify-between overflow-hidden rounded-xl border border-slate-200 bg-white"
+                    className="card-lift flex h-full flex-col justify-between overflow-hidden rounded-[16px] bg-white ring-1 ring-black/[0.05]"
                   >
                     {cert.imageUrl && isValidHttpsUrl(cert.imageUrl) && (
-                      <div className="aspect-[16/10] w-full overflow-hidden border-b border-slate-200 bg-slate-100">
+                      <div className="aspect-[16/10] w-full overflow-hidden bg-[#ECEEF2]">
                         <img
                           src={cert.imageUrl}
                           alt={cert.title}
@@ -556,18 +533,14 @@ export function TeacherDetailPage({
                         />
                       </div>
                     )}
-                    <div className="flex flex-1 flex-col justify-between p-5">
+                    <div className="flex flex-1 flex-col justify-between p-4 sm:p-6">
                       <div>
-                        <p className="font-mono-num text-xs font-semibold text-[#1D4ED8]">
+                        <p className="font-mono-num text-[12px] font-medium text-[#0071E3]">
                           {cert.issueYear} · {cert.issuer}
                         </p>
-                        <h3 className="font-display mt-1.5 text-base font-bold leading-snug text-slate-950">
-                          {cert.title}
-                        </h3>
+                        <h3 className="type-headline mt-1.5 text-[#1D1D1F]">{cert.title}</h3>
                         {cert.description && (
-                          <p className="mt-2 text-xs leading-relaxed text-slate-600">
-                            {cert.description}
-                          </p>
+                          <p className="type-caption mt-2 text-[#515158]">{cert.description}</p>
                         )}
                       </div>
 
@@ -581,9 +554,9 @@ export function TeacherDetailPage({
                               subtitle: `${cert.issuer} · ${cert.issueYear}`,
                             })
                           }
-                          className="mt-4 inline-flex min-h-[38px] items-center gap-1.5 self-start rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-xs font-semibold text-slate-800 hover:border-[#1D4ED8] hover:text-[#1D4ED8]"
+                          className="btn-press mt-4 inline-flex h-10 items-center gap-1.5 self-start rounded-[10px] bg-[#F5F5F7] px-4 text-[13px] font-medium text-[#1D1D1F] hover:bg-[#0071E3] hover:text-white"
                         >
-                          <Award className="h-3.5 w-3.5 text-[#1D4ED8]" />
+                          <Award className="h-4 w-4" strokeWidth={1.75} />
                           <span>{UI_COPY[language].licenses.openDoc}</span>
                         </button>
                       )}
@@ -601,46 +574,44 @@ export function TeacherDetailPage({
           role="dialog"
           aria-modal="true"
           aria-label={previewDoc.title}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
           onClick={() => setPreviewDoc(null)}
         >
           <div
-            className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xl"
+            className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-[20px] bg-white shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-start justify-between gap-4 border-b border-slate-200 px-5 py-4">
+            <div className="flex items-start justify-between gap-4 border-b border-black/[0.08] px-4 py-4 sm:px-6">
               <div>
                 {previewDoc.subtitle && (
-                  <p className="text-xs font-medium text-[#1D4ED8]">{previewDoc.subtitle}</p>
+                  <p className="type-caption font-medium text-[#0071E3]">{previewDoc.subtitle}</p>
                 )}
-                <h3 className="font-display text-base font-bold text-slate-950">
-                  {previewDoc.title}
-                </h3>
+                <h3 className="type-headline mt-0.5 text-[#1D1D1F]">{previewDoc.title}</h3>
               </div>
               <button
                 type="button"
                 onClick={() => setPreviewDoc(null)}
                 aria-label="Close"
-                className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-[10px] text-[#515158] hover:bg-[#F5F5F7] hover:text-[#1D1D1F]"
               >
-                <X className="h-5 w-5" />
+                <X className="h-5 w-5" strokeWidth={1.75} />
               </button>
             </div>
-            <div className="flex flex-1 flex-col items-center overflow-y-auto bg-slate-100 p-5">
+            <div className="flex flex-1 flex-col items-center overflow-y-auto bg-[#F5F5F7] p-4 sm:p-6">
               <img
                 src={previewDoc.url}
                 alt={previewDoc.title}
                 referrerPolicy="no-referrer"
-                className="max-h-[65vh] w-auto rounded-lg border border-slate-200 bg-white object-contain"
+                className="max-h-[65vh] w-auto rounded-[12px] bg-white object-contain shadow-sm"
               />
               <a
                 href={previewDoc.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-[#1D4ED8] hover:underline"
+                className="mt-4 inline-flex min-h-[40px] items-center gap-1.5 text-[13px] font-medium text-[#0071E3] hover:underline"
               >
                 <span>{UI_COPY[language].licenses.openDoc}</span>
-                <ExternalLink className="h-3.5 w-3.5" />
+                <ExternalLink className="h-4 w-4" strokeWidth={1.75} />
               </a>
             </div>
           </div>

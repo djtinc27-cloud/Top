@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Шапка сайта</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geologica:wght@400;500;600&display=swap">
+<style>
+body{margin:0;background:#fff}
+a{color:#071B3F}a:hover{color:#0A5CFF}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:4px solid #FFC92E;outline-offset:3px}
+.w{max-width:1760px;margin:0 auto;padding-inline:clamp(18px,2.5vw,56px);box-sizing:border-box}
+.g{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px}
+.btn{transition:background .18s,color .18s,transform .1s}.btn:active{transform:translateY(2px)}
+.hb:hover{background:#0043D1!important;color:#fff!important}.hy:hover{background:#FFDA6B!important;color:#071B3F!important}.hw:hover{background:#DCE9FF!important;color:#071B3F!important}.ho:hover{background:#071B3F!important;color:#fff!important}
+.lift{transition:transform .2s}.lift:hover{transform:translateY(-4px)}.ln{text-decoration:none}.ln:hover{text-decoration:underline!important;color:inherit!important}
+summary{cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
+.pl{transition:transform .2s}details[open] .pl{transform:rotate(45deg)}
+.mbar{display:none}
+@media (max-width:1240px){.nav{display:none!important}.burger{display:inline-flex!important}}
+@media (max-width:900px){.g>*{min-width:0;grid-column:1/-1!important;grid-row:auto!important}.g{row-gap:24px}.up{margin-top:0!important}.mh{min-height:0!important}.mbar{display:grid!important}.hm{display:none!important}
+.rail{display:flex!important;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px!important;margin-inline:-18px;padding-inline:18px;scrollbar-width:none}.rail>*{flex:0 0 80%;scroll-snap-align:center;box-sizing:border-box}
+.lad{grid-template-columns:1fr!important;gap:8px!important}.lad>li{min-height:0!important;flex-direction:row!important;justify-content:flex-start!important;align-items:center;padding:14px 18px!important}
+.two{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:28px 12px!important}.gal{columns:2!important;column-gap:12px!important}.ph{order:0!important}.ph+*{order:1!important}.hf{grid-template-columns:1fr!important}.ct .btn{width:100%}}
+@media (prefers-reduced-motion:reduce){.btn,.lift,.pl{transition:none}}
+</style>
+</helmet>
+<div style="--b: #0A5CFF; font-family: Geologica, Arial, sans-serif; font-size: 17px; line-height: 1.4; position: relative; z-index: 20; background: {{ bg }}; color: {{ fg }}">
+<div class="nav" style="border-bottom: 1px solid {{ ln }}"><div class="w" style="display: flex; justify-content: space-between; gap: 24px; min-height: 48px; align-items: center; font-size: 16px"><div style="display: flex; gap: 28px"><sc-for list="{{ util }}" as="i" hint-placeholder-count="5"><a class="ln" href="{{ i.h }}" style="color: {{ fg }}; padding: 10px 0">{{ i.t }}</a></sc-for></div><div style="display: flex; gap: 26px; align-items: center"><a class="ln" href="#tel" style="color: {{ fg }}; font-weight: 600; padding: 10px 0">[телефон]</a><a class="ln" href="#tg" style="color: {{ fg }}; padding: 10px 0">Telegram</a><span style="display: flex; font-weight: 500"><a href="#ru" aria-current="true" style="color: {{ fg }}; text-underline-offset: 5px; padding: 10px 7px">RU</a><a class="ln" href="#uz" style="color: {{ fg }}; padding: 10px 7px">UZ</a><a class="ln" href="#de" style="color: {{ fg }}; padding: 10px 7px">DE</a></span></div></div></div>
+<div class="w" style="display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 84px"><a href="Home.dc.html" style="color: {{ fg }}; text-decoration: none; display: flex; align-items: center; gap: 12px"><span style="font-weight: 600; font-size: 30px; line-height: 1; letter-spacing: -0.01em">TOPEX</span><span style="font-size: 15px; line-height: 1.2">German<br>Technikum</span></a>
+<nav class="nav" aria-label="Основное меню" style="display: flex; gap: clamp(16px, 1.9vw, 34px); font-size: 18px; font-weight: 500"><sc-for list="{{ main }}" as="i" hint-placeholder-count="8"><a href="{{ i.h }}" aria-current="{{ i.cur }}" style="color: {{ fg }}; text-decoration: {{ i.u }}; text-decoration-thickness: 3px; text-underline-offset: 8px; padding: 12px 0">{{ i.t }}</a></sc-for></nav>
+<a class="btn nav" href="#apply" style="background: {{ cb }}; color: {{ cf }}; text-decoration: none; font-weight: 600; min-height: 52px; box-sizing: border-box; padding: 14px 26px; border-radius: 14px">Подать заявку</a>
+<button type="button" class="burger" onClick="{{ toggle }}" aria-label="{{ lab }}" aria-expanded="{{ open }}" style="display: none; width: 52px; height: 52px; align-items: center; justify-content: center; background: transparent; border: 2px solid {{ fg }}; color: {{ fg }}; border-radius: 14px; cursor: pointer; padding: 0"><sc-if value="{{ shut }}" hint-placeholder-val="{{ true }}"><svg width="22" height="16" aria-hidden="true"><path d="M0 2h22M0 8h22M0 14h22" stroke="currentColor" stroke-width="2.5"></path></svg></sc-if><sc-if value="{{ open }}" hint-placeholder-val="{{ false }}"><svg width="20" height="20" aria-hidden="true"><path d="M2 2l16 16M18 2L2 18" stroke="currentColor" stroke-width="2.5"></path></svg></sc-if></button></div>
+<sc-if value="{{ open }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; top: 100%; left: 0; right: 0; background: #fff; color: #071B3F; padding: 8px 18px 28px; box-shadow: 0 30px 40px rgba(7, 27, 63, 0.2)"><nav aria-label="Мобильное меню"><sc-for list="{{ main }}" as="i" hint-placeholder-count="8"><a href="{{ i.h }}" style="display: block; color: #071B3F; text-decoration: none; font-size: 24px; font-weight: 600; letter-spacing: -0.01em; padding: 12px 0; border-bottom: 1px solid #C9DDFF">{{ i.t }}</a></sc-for><div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 14px"><sc-for list="{{ util }}" as="i" hint-placeholder-count="5"><a href="{{ i.h }}" style="color: #071B3F; text-decoration: none; padding: 11px 0; font-size: 18px">{{ i.t }}</a></sc-for></div></nav><div style="display: flex; gap: 8px; margin: 14px 0 18px; font-weight: 600"><a href="#ru" aria-current="true" style="padding: 11px 18px; border-radius: 12px; background: #071B3F; color: #fff; text-decoration: none">RU</a><a href="#uz" style="padding: 11px 18px; border-radius: 12px; background: #DCE9FF; color: #071B3F; text-decoration: none">UZ</a><a href="#de" style="padding: 11px 18px; border-radius: 12px; background: #DCE9FF; color: #071B3F; text-decoration: none">DE</a></div><a class="btn hb" href="#apply" style="display: flex; align-items: center; justify-content: center; min-height: 60px; border-radius: 14px; background: #0A5CFF; color: #fff; font-weight: 600; font-size: 19px; text-decoration: none">Подать заявку</a><a href="#tel" style="display: block; text-align: center; padding: 18px 0 0; font-size: 20px; font-weight: 600; color: #071B3F; text-decoration: none">[телефон]</a></div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"tone": {"editor": "enum", "options": ["blue", "navy", "light", "sky", "yellow"], "default": "blue"}, "active": {"editor": null}, "menu": {"editor": null}, "$preview": {"width": 1600, "height": 134}}'>
+class Component extends DCLogic {
+constructor(p) { super(p); this.state = { open: null }; }
+renderVals() {
+const t = this.props.tone ?? 'blue', a = this.props.active ?? '';
+const c = { blue: ['var(--b)', '#FFFFFF', '#5C93FF', '#FFC92E', '#071B3F'], navy: ['#071B3F', '#FFFFFF', '#2B4678', '#0A5CFF', '#FFFFFF'], light: ['#FFFFFF', '#071B3F', '#C9DDFF', '#0A5CFF', '#FFFFFF'], sky: ['#DCE9FF', '#071B3F', '#B4CEFB', '#0A5CFF', '#FFFFFF'], yellow: ['#FFC92E', '#071B3F', '#D9A200', '#071B3F', '#FFFFFF'] }[t];
+const mk = (l) => l.map(([h, x]) => ({ h: h + '.dc.html', t: x, u: h === a ? 'underline' : 'none', cur: h === a ? 'page' : 'false' }));
+const open = this.state.open === null ? this.props.menu === 'open' : this.state.open;
+return { bg: c[0], fg: c[1], ln: c[2], cb: c[3], cf: c[4], open, shut: !open, lab: open ? 'Закрыть меню' : 'Открыть меню', toggle: () => this.setState({ open: !open }),
+main: mk([["About", "О техникуме"], ["Programs", "Направления"], ["Admission", "Поступление"], ["Branches", "Филиалы"], ["Germany", "Германия"], ["Parents", "Родителям"], ["News", "Новости"], ["Contacts", "Контакты"]]), util: mk([["Teachers", "Преподаватели"], ["Campus", "Кампусы"], ["Documents", "Документы"], ["Faq", "Вопросы"], ["Careers", "Вакансии"]]) };
+}
+}
+</script>
+</body>
+</html>

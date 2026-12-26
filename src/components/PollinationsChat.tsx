@@ -131,7 +131,6 @@ export function PollinationsChat({ isOpen, onToggle, language }: PollinationsCha
 
   return (
     <>
-      {/* Desktop floating toggle button; on mobile, MobileActionBar owns the sticky trigger */}
       {!isOpen && (
         <button
           type="button"
@@ -143,9 +142,9 @@ export function PollinationsChat({ isOpen, onToggle, language }: PollinationsCha
               ? 'KI-Berater öffnen'
               : 'Открыть AI-консультанта'
           }
-          className="fixed bottom-5 right-5 z-40 hidden h-12 items-center gap-2 rounded-xl bg-[#0F172A] px-4 text-sm font-medium text-white shadow-lg transition-transform duration-150 hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] md:inline-flex"
+          className="btn-press fixed bottom-6 right-6 z-40 hidden h-12 items-center gap-2 rounded-full bg-[#1D1D1F] px-5 text-[14px] font-medium text-white shadow-lg hover:bg-[#0071E3] md:inline-flex"
         >
-          <MessageSquare className="h-4 w-4 text-amber-400" aria-hidden="true" />
+          <MessageSquare className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
           <span className="whitespace-nowrap">
             {language === 'uz'
               ? 'AI-maslahatchi'
@@ -160,20 +159,18 @@ export function PollinationsChat({ isOpen, onToggle, language }: PollinationsCha
         <aside
           role="dialog"
           aria-label="Topex AI Advisor"
-          className="fixed inset-0 z-50 flex flex-col bg-white sm:inset-auto sm:bottom-5 sm:right-5 sm:h-[560px] sm:w-[400px] sm:overflow-hidden sm:rounded-xl sm:border sm:border-slate-200 sm:shadow-2xl"
+          className="fixed inset-0 z-50 flex flex-col bg-white sm:inset-auto sm:bottom-6 sm:right-6 sm:h-[560px] sm:w-[392px] sm:overflow-hidden sm:rounded-[20px] sm:shadow-2xl sm:ring-1 sm:ring-black/[0.08]"
         >
-          <div className="flex items-center justify-between border-b border-slate-200 bg-[#0F172A] px-4 py-3 text-white">
+          <div className="flex items-center justify-between border-b border-black/[0.08] bg-white px-4 py-3">
             <div>
-              <h3 className="font-display text-sm font-bold">
+              <h3 className="text-[15px] font-semibold text-[#1D1D1F]">
                 {language === 'uz'
                   ? 'Topex AI-maslahatchi'
                   : language === 'de'
                   ? 'Topex KI-Berater'
                   : 'AI-консультант Topex'}
               </h3>
-              <p className="text-[11px] text-slate-300">
-                Topex Texnikum · 24/7
-              </p>
+              <p className="text-[12px] text-[#6E6E73]">Topex Texnikum · 24/7</p>
             </div>
             <div className="flex items-center gap-1">
               <button
@@ -187,34 +184,34 @@ export function PollinationsChat({ isOpen, onToggle, language }: PollinationsCha
                     : 'Очистить историю'
                 }
                 aria-label="Clear chat"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-[8px] text-[#515158] hover:bg-[#F5F5F7] hover:text-[#1D1D1F]"
               >
-                <Trash2 className="h-4 w-4" />
+                <Trash2 className="h-4 w-4" strokeWidth={1.75} />
               </button>
               <button
                 type="button"
                 onClick={() => onToggle(false)}
                 aria-label="Close"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-[8px] text-[#515158] hover:bg-[#F5F5F7] hover:text-[#1D1D1F]"
               >
-                <X className="h-5 w-5" />
+                <X className="h-5 w-5" strokeWidth={1.75} />
               </button>
             </div>
           </div>
 
-          <div className="flex-1 space-y-3 overflow-y-auto bg-[#F7F8FA] p-4">
+          <div className="flex-1 space-y-3 overflow-y-auto bg-[#F5F5F7] p-4">
             {messages.map((msg) => (
               <div
                 key={msg.id}
                 className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
               >
                 <div
-                  className={`max-w-[85%] whitespace-pre-line rounded-xl px-3.5 py-2.5 text-sm leading-relaxed ${
+                  className={`max-w-[84%] whitespace-pre-line rounded-[16px] px-4 py-2 text-[14px] leading-relaxed ${
                     msg.role === 'user'
-                      ? 'bg-[#1D4ED8] text-white'
+                      ? 'bg-[#0071E3] text-white'
                       : msg.isError
-                      ? 'border border-amber-200 bg-amber-50 text-amber-900'
-                      : 'border border-slate-200 bg-white text-slate-800'
+                      ? 'bg-red-50 text-red-700 ring-1 ring-red-200'
+                      : 'bg-white text-[#1D1D1F] ring-1 ring-black/[0.04]'
                   }`}
                 >
                   {msg.content}
@@ -224,7 +221,7 @@ export function PollinationsChat({ isOpen, onToggle, language }: PollinationsCha
 
             {loading && (
               <div className="flex justify-start">
-                <div className="rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs text-slate-500">
+                <div className="rounded-[16px] bg-white px-4 py-2 text-[13px] text-[#6E6E73] ring-1 ring-black/[0.04]">
                   {language === 'uz'
                     ? 'Javob yozilmoqda...'
                     : language === 'de'
@@ -238,9 +235,9 @@ export function PollinationsChat({ isOpen, onToggle, language }: PollinationsCha
               <button
                 type="button"
                 onClick={() => void sendPrompt(lastFailedPrompt)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-800 hover:bg-slate-50"
+                className="inline-flex items-center gap-1.5 rounded-[10px] bg-white px-3 py-2 text-[12px] font-medium text-[#1D1D1F] ring-1 ring-black/[0.08] hover:bg-[#ECEEF2]"
               >
-                <RotateCcw className="h-3.5 w-3.5" />
+                <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.75} />
                 <span>
                   {language === 'uz'
                     ? 'Qayta urinish'
@@ -254,21 +251,21 @@ export function PollinationsChat({ isOpen, onToggle, language }: PollinationsCha
             <div ref={scrollEndRef} />
           </div>
 
-          <div className="flex gap-1.5 overflow-x-auto border-t border-slate-200 bg-white px-3 py-2">
+          <div className="no-scrollbar flex gap-2 overflow-x-auto border-t border-black/[0.06] bg-white px-4 py-2">
             {QUICK_PROMPTS[language].map((prompt) => (
               <button
                 key={prompt}
                 type="button"
                 disabled={loading}
                 onClick={() => void sendPrompt(prompt)}
-                className="shrink-0 whitespace-nowrap rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-50"
+                className="shrink-0 whitespace-nowrap rounded-[8px] bg-[#F5F5F7] px-3 py-1.5 text-[12px] font-medium text-[#1D1D1F] hover:bg-[#ECEEF2] disabled:opacity-50"
               >
                 {prompt}
               </button>
             ))}
           </div>
 
-          <form onSubmit={handleSubmit} className="flex items-center gap-2 border-t border-slate-200 bg-white p-3">
+          <form onSubmit={handleSubmit} className="pb-safe flex items-center gap-2 border-t border-black/[0.06] bg-white p-3">
             <input
               type="text"
               value={input}
@@ -281,15 +278,15 @@ export function PollinationsChat({ isOpen, onToggle, language }: PollinationsCha
                   ? 'Frage zur Bewerbung stellen...'
                   : 'Задайте вопрос о поступлении...'
               }
-              className="min-h-[42px] flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1D4ED8] focus:outline-none"
+              className="h-11 flex-1 rounded-[12px] border border-black/[0.12] px-3 text-[14px] text-[#1D1D1F] placeholder:text-[#6E6E73] focus:border-[#0071E3] focus:outline-none focus:ring-2 focus:ring-[#0071E3]/20"
             />
             <button
               type="submit"
               disabled={loading || !input.trim()}
               aria-label="Send"
-              className="inline-flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-lg bg-[#1D4ED8] text-white transition-colors hover:bg-[#1E40AF] disabled:cursor-not-allowed disabled:opacity-50"
+              className="btn-press inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] bg-[#0071E3] text-white hover:bg-[#0062C4] disabled:cursor-not-allowed disabled:opacity-50"
             >
-              <Send className="h-4 w-4" />
+              <Send className="h-4 w-4" strokeWidth={1.75} />
             </button>
           </form>
         </aside>

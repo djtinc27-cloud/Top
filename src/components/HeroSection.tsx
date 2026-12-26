@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { ArrowRight, PhoneCall } from 'lucide-react';
-import { BRAND_INFO, CAMPUS_IMAGES, UI_COPY } from '@/src/data/topexData';
+import { ArrowRight, Phone } from 'lucide-react';
+import { BRANCHES, BRAND_INFO, UI_COPY } from '@/src/data/topexData';
+import { CampusPanoramaSvg } from '@/src/components/TopexArtwork';
 import type { Language } from '@/src/types';
 
 interface HeroSectionProps {
@@ -8,92 +9,103 @@ interface HeroSectionProps {
 }
 
 export function HeroSection({ language }: HeroSectionProps) {
-  const [imgFailed, setImgFailed] = useState(false);
+  const [activeCampus, setActiveCampus] = useState(0);
   const copy = UI_COPY[language].hero;
+  const branchCards = BRANCHES.slice(0, 4);
 
   return (
-    <section id="top" className="border-b border-slate-200 bg-white">
-      <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12 lg:py-16">
-        <div className="grid grid-cols-1 items-stretch gap-8 lg:grid-cols-12 lg:gap-10">
-          <div className="flex flex-col justify-center lg:col-span-6">
-            <p className="text-xs font-semibold tracking-wide text-[#1D4ED8]">
-              {copy.kicker}
-            </p>
-            <h1 className="font-display text-balance mt-3 text-3xl font-bold leading-[1.1] tracking-tight text-slate-950 sm:text-4xl lg:text-[3.05rem]">
-              {copy.title}
-            </h1>
-            <p className="mt-4 max-w-xl text-base leading-relaxed text-slate-600 sm:mt-5 sm:text-lg">
-              {copy.subtitle}
-            </p>
+    <section id="top" className="bg-white">
+      <div className="topex-container pb-8 pt-8 sm:pb-12 sm:pt-12 lg:pb-14 lg:pt-16">
+        <div className="mx-auto max-w-3xl text-center">
+          <p className="type-caption font-medium text-[#0071E3]">
+            {language === 'uz'
+              ? 'Toshkent · 4 ta filial · Davlat diplomi'
+              : language === 'de'
+              ? 'Taschkent · 4 Standorte · Staatliches Diplom'
+              : 'Ташкент · 4 филиала · Государственный диплом'}
+          </p>
 
-            <div className="mt-7 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:items-center">
-              <a
-                href="#apply"
-                className="inline-flex min-h-[48px] shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-[#1D4ED8] px-6 py-2.5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#1E40AF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8]"
-              >
-                <span>{copy.primaryCta}</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </a>
+          <h1 className="type-large-title mt-3 text-[#1D1D1F]">
+            {copy.title}
+          </h1>
 
-              <a
-                href={`tel:${BRAND_INFO.phones[0].replace(/\s+/g, '')}`}
-                className="inline-flex min-h-[48px] shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-slate-300 bg-white px-6 py-2.5 text-sm font-semibold text-slate-900 transition-colors duration-150 hover:border-[#1D4ED8] hover:text-[#1D4ED8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8]"
-              >
-                <PhoneCall className="h-4 w-4 text-[#1D4ED8]" aria-hidden="true" />
-                <span>{copy.callCta}</span>
-              </a>
-            </div>
-          </div>
+          <p className="mx-auto mt-4 max-w-2xl text-[15px] leading-[1.55] text-[#515158] sm:text-[17px]">
+            {copy.subtitle}
+          </p>
 
-          <div className="lg:col-span-6">
-            <div className="relative h-64 overflow-hidden rounded-xl border border-slate-200 bg-slate-100 sm:h-80 lg:h-full lg:min-h-[390px]">
-              {!imgFailed ? (
-                <img
-                  src={CAMPUS_IMAGES.hero}
-                  alt={
-                    language === 'uz'
-                      ? 'Toshkentdagi Topex Texnikum kampusi'
-                      : language === 'de'
-                      ? 'Topex Texnikum Campus in Taschkent'
-                      : 'Кампус Topex Texnikum в Ташкенте'
-                  }
-                  referrerPolicy="no-referrer"
-                  onError={() => setImgFailed(true)}
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                <div className="flex h-full w-full flex-col items-center justify-center bg-slate-900 p-8 text-center text-white">
-                  <span className="font-display text-2xl font-bold">Topex Texnikum</span>
-                  <span className="mt-2 text-sm text-slate-300">
-                    Toshkent · Chilonzor · Sergeli · Yunusobod
-                  </span>
-                </div>
-              )}
-              <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/80 via-slate-950/30 to-transparent px-5 pb-4 pt-12">
-                <p className="text-xs font-medium text-slate-100">
-                  {language === 'uz'
-                    ? 'Chilonzor · Sergeli · Yunusobod · Germaniya texnikumi (Bog‘ishamol, 276)'
-                    : language === 'de'
-                    ? 'Chilonzor · Sergeli · Yunusabad · Deutsches Technikum (Bogishamol 276)'
-                    : 'Чиланзар · Сергели · Юнусабад · Германский техникум (Богишамол, 276)'}
-                </p>
-              </div>
-            </div>
+          {/* Strictly 2 buttons in hero — Apply + Call (no raw phone number, no AI button) */}
+          <div className="mt-6 flex flex-col items-stretch justify-center gap-2 sm:mt-8 sm:flex-row sm:items-center sm:gap-3">
+            <a
+              href="#apply"
+              className="btn-press inline-flex min-h-[48px] shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-[12px] bg-[#0071E3] px-6 text-[15px] font-medium text-white hover:bg-[#0062C4]"
+            >
+              <span>{copy.primaryCta}</span>
+              <ArrowRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+            </a>
+
+            <a
+              href={`tel:${BRAND_INFO.phones[0].replace(/\s+/g, '')}`}
+              className="btn-press inline-flex min-h-[48px] shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-[12px] bg-[#F5F5F7] px-6 text-[15px] font-medium text-[#1D1D1F] hover:bg-[#ECEEF2]"
+            >
+              <Phone className="h-4 w-4 text-[#0071E3]" strokeWidth={1.75} aria-hidden="true" />
+              <span>{copy.callCta}</span>
+            </a>
           </div>
         </div>
 
-        {/* Full-width 4-column proof strip */}
-        <div className="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-slate-200 bg-slate-200 sm:mt-10 lg:grid-cols-4">
+        {/* Clean 4-column hairline stat strip */}
+        <ul className="mt-8 grid grid-cols-2 gap-x-4 gap-y-4 border-t border-black/[0.08] pt-6 sm:mt-12 sm:grid-cols-4 sm:gap-6 sm:pt-8">
           {copy.stats.map((stat) => (
-            <div key={stat.label} className="bg-white px-4 py-4 sm:px-6 sm:py-5">
-              <div className="font-display tabular-nums text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">
+            <li key={stat.label} className="text-center">
+              <b className="font-display tabular-nums block text-[24px] font-semibold leading-tight tracking-[-0.02em] text-[#1D1D1F] sm:text-[28px]">
                 {stat.value}
-              </div>
-              <p className="mt-1 text-xs leading-snug text-slate-600 sm:text-sm">
+              </b>
+              <span className="mt-1 block text-[12px] leading-snug text-[#6E6E73] sm:text-[13px]">
                 {stat.label}
-              </p>
-            </div>
+              </span>
+            </li>
           ))}
+        </ul>
+
+        {/* Calm architectural campus panorama + segmented selector */}
+        <div className="mt-8 overflow-hidden rounded-[20px] bg-[#F5F5F7] p-4 ring-1 ring-black/[0.04] sm:mt-10 sm:p-6">
+          <div className="mx-auto max-w-5xl">
+            <CampusPanoramaSvg activeIndex={activeCampus} />
+          </div>
+
+          <div
+            role="group"
+            aria-label={language === 'uz' ? 'Filiallar' : language === 'de' ? 'Standorte' : 'Филиалы'}
+            className="mt-4 grid grid-cols-2 gap-2 lg:grid-cols-4"
+          >
+            {branchCards.map((branch, idx) => {
+              const isSelected = activeCampus === idx;
+              return (
+                <button
+                  key={branch.id}
+                  type="button"
+                  aria-pressed={isSelected}
+                  onClick={() => setActiveCampus(idx)}
+                  className={`btn-press min-h-[56px] rounded-[12px] px-3 py-2 text-left transition-colors sm:px-4 sm:py-3 ${
+                    isSelected
+                      ? 'bg-white text-[#1D1D1F] shadow-sm ring-1 ring-[#0071E3]/40'
+                      : 'bg-white/60 text-[#515158] hover:bg-white hover:text-[#1D1D1F]'
+                  }`}
+                >
+                  <span
+                    className={`block truncate text-[13px] font-semibold leading-snug sm:text-[14px] ${
+                      isSelected ? 'text-[#0071E3]' : 'text-[#1D1D1F]'
+                    }`}
+                  >
+                    {branch.name[language]}
+                  </span>
+                  <span className="mt-0.5 block truncate text-[11px] text-[#6E6E73] sm:text-[12px]">
+                    {branch.address}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
     </section>

@@ -106,7 +106,7 @@ export default function App() {
 
   return (
     <ErrorBoundary>
-      <div className="flex min-h-screen flex-col bg-[#F7F8FA] text-[#0F172A]">
+      <div className="flex min-h-screen flex-col bg-white text-[#1D1D1F]">
         <Header
           language={language}
           onLanguageChange={handleLanguageChange}

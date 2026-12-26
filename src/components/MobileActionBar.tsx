@@ -1,24 +1,24 @@
-import { MessageSquare, Phone, Send } from 'lucide-react';
+import { Phone } from 'lucide-react';
 import { BRAND_INFO, UI_COPY } from '@/src/data/topexData';
 import { buildHref, navigateToRoute } from '@/src/utils/router';
 import type { Language } from '@/src/types';
 
 interface MobileActionBarProps {
   language: Language;
-  onOpenAiChat: () => void;
+  onOpenAiChat?: () => void;
 }
 
-export function MobileActionBar({ language, onOpenAiChat }: MobileActionBarProps) {
+export function MobileActionBar({ language }: MobileActionBarProps) {
   const navCopy = UI_COPY[language].nav;
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 px-3 py-2 backdrop-blur-sm md:hidden">
-      <div className="mx-auto grid max-w-md grid-cols-3 gap-2">
+    <div className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-black/[0.08] bg-white/90 px-4 pt-2 backdrop-blur-xl md:hidden">
+      <div className="mx-auto grid max-w-lg grid-cols-2 gap-2">
         <a
           href={`tel:${BRAND_INFO.phones[0].replace(/\s+/g, '')}`}
-          className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2 text-xs font-semibold text-slate-900"
+          className="btn-press inline-flex h-11 items-center justify-center gap-2 rounded-[12px] bg-[#F5F5F7] px-4 text-[14px] font-medium text-[#1D1D1F] hover:bg-[#ECEEF2]"
         >
-          <Phone className="h-3.5 w-3.5 text-[#1D4ED8]" aria-hidden="true" />
+          <Phone className="h-4 w-4 text-[#0071E3]" strokeWidth={1.75} aria-hidden="true" />
           <span>{navCopy.call}</span>
         </a>
 
@@ -28,20 +28,10 @@ export function MobileActionBar({ language, onOpenAiChat }: MobileActionBarProps
             e.preventDefault();
             navigateToRoute('/apply', language);
           }}
-          className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-lg bg-[#1D4ED8] px-2 text-xs font-semibold text-white"
+          className="btn-press inline-flex h-11 items-center justify-center rounded-[12px] bg-[#0071E3] px-4 text-[14px] font-medium text-white hover:bg-[#0062C4]"
         >
-          <Send className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>{navCopy.cta}</span>
+          {navCopy.cta}
         </a>
-
-        <button
-          type="button"
-          onClick={onOpenAiChat}
-          className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-lg bg-[#0F172A] px-2 text-xs font-semibold text-white"
-        >
-          <MessageSquare className="h-3.5 w-3.5 text-amber-400" aria-hidden="true" />
-          <span>{navCopy.aiChat}</span>
-        </button>
       </div>
     </div>
   );
